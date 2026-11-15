@@ -56,21 +56,38 @@ cd SAUNA
 ## 6. Install and check
 
 ```bash
-pnpm install
+bash scripts/setup.sh
 ```
 
-```bash
-pnpm lint && pnpm typecheck && pnpm test
-```
+It checks your tools, creates `.env`, installs everything, builds the game server and runs all the
+tests. Edit `.env` and change `POSTGRES_PASSWORD`.
 
 ## 7. Run it
 
+The whole project, as evaluators will run it:
+
 ```bash
-cp .env.example .env
+docker compose up --build --detach --wait
+```
+
+Open <https://localhost:8443> and accept the self-signed certificate.
+
+For development with instant reload, run each part in its own terminal instead:
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db
 ```
 
 ```bash
 pnpm --filter @sauna/api dev
 ```
 
-In a second terminal: `curl http://localhost:3000/api/health`.
+```bash
+apps/game/build/debug/sauna_game
+```
+
+```bash
+pnpm --filter @sauna/web dev
+```
+
+Then open <http://localhost:5173>.

@@ -22,12 +22,15 @@ headings.
 | `infra/nginx`            | nginx image: builds the web app, HTTPS, forwards `/api` and `/game` |
 | `compose.yaml`           | All services (nginx, api, game, db); only nginx is published        |
 | `compose.dev.yaml`       | Dev override: publishes Postgres on 127.0.0.1:5432                  |
+| `scripts/setup.sh`       | Development setup and checks                                        |
+| `.github/workflows/`     | CI: TypeScript checks, C++ build/tests, full Docker stack           |
 | `docs/setup/`            | One file per setup step: what, how, why                             |
 | `docs/wsl-quickstart.md` | Setting up a fresh WSL machine                                      |
 
 ## Commands
 
-Run from the repository root. Node 22 and pnpm 10 (`corepack enable`).
+Run from the repository root. Node 22 and pnpm 10 (`corepack enable`). First time:
+`bash scripts/setup.sh` (checks tools, creates `.env`, installs, builds, runs every test).
 
 ```bash
 pnpm install
@@ -103,6 +106,12 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db   # Pos
 - Everything outside `src/net` and `main.cpp` must be unit-testable without sockets; add tests in
   `tests/` and list new files in `CMakeLists.txt`.
 - The wire protocol is documented in `src/engine/room.hpp` and `docs/setup/05-game-server.md`.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: Prettier, ESLint,
+`tsc`, Vitest and the web build; `clang-format --dry-run --Werror`, the C++ debug build and
+`ctest`; and `docker compose up --wait` with a health check through nginx. Keep it green.
 
 ## Docs
 
