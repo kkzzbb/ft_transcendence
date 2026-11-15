@@ -14,6 +14,7 @@ headings.
 
 | Path                     | What                                                         |
 | ------------------------ | ------------------------------------------------------------ |
+| `apps/game`              | C++20 game server: engine, WebSocket, placeholder game       |
 | `apps/api`               | Express API (TypeScript, Node 22 runs `.ts` directly)        |
 | `packages/api-schemas`   | Zod schemas shared by the API and the web app (the contract) |
 | `docs/setup/`            | One file per setup step: what, how, why                      |
@@ -39,6 +40,16 @@ Before you say a change is done, make this pass:
 pnpm lint && pnpm typecheck && pnpm test && pnpm format:check
 ```
 
+### Game server (C++)
+
+From `apps/game`. CMake downloads its libraries (IXWebSocket, nlohmann/json, doctest).
+
+```bash
+cmake --preset debug && cmake --build --preset debug -j   # Debug, ASan/UBSan, tests
+ctest --preset debug
+clang-format -i $(git ls-files '*.cpp' '*.hpp')
+```
+
 ## Conventions
 
 - **Dependency versions live once**, in the `catalog:` of `pnpm-workspace.yaml`. A package writes
@@ -55,6 +66,19 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm format:check
 - **Formatting:** Prettier, print width 100, 2 spaces. `.editorconfig` and LF line endings.
 - **Secrets** go in `.env` (git-ignored). Add every new variable to `.env.example` with a safe
   placeholder.
+
+### C++ (`apps/game`)
+
+- C++20, `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Werror` on our targets. Formatting is
+  `.clang-format` at the root (Google base, 4 spaces, 100 columns).
+- The server is authoritative: clients send input, the server decides. A game is one class
+  implementing `sauna::Game` (`src/engine/game.hpp`); it never touches the network or the clock.
+- Only the game loop thread touches a `Game` or the `Room`. Network threads only push into
+  `EventQueue`. Don't add locks to game code.
+- Validate every field of client input in `Game::onInput` and return `false` on anything odd.
+- Everything outside `src/net` and `main.cpp` must be unit-testable without sockets; add tests in
+  `tests/` and list new files in `CMakeLists.txt`.
+- The wire protocol is documented in `src/engine/room.hpp` and `docs/setup/05-game-server.md`.
 
 ## Docs
 

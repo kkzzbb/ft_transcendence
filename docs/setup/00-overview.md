@@ -8,5 +8,6 @@ The repository is built in numbered steps. Each step is one commit and has its o
 | 2    | `02-workspace-and-tooling.md` | pnpm workspace, TypeScript, ESLint, Prettier   |
 | 3    | `03-api-schemas.md`           | Shared Zod schemas                             |
 | 4    | `04-api.md`                   | Express API with health check                  |
+| 5    | `05-game-server.md`           | C++ game server: engine, WebSocket, Sandbox    |
 
 To set up a new machine, follow [../wsl-quickstart.md](../wsl-quickstart.md).

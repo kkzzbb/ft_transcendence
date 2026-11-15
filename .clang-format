@@ -1,0 +1,8 @@
+# C++ formatting for apps/game. Prettier formats everything else.
+BasedOnStyle: Google
+IndentWidth: 4
+ColumnLimit: 100
+AccessModifierOffset: -2
+DerivePointerAlignment: false
+PointerAlignment: Left
+IncludeBlocks: Regroup
