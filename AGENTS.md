@@ -15,8 +15,10 @@ headings.
 | Path                     | What                                                         |
 | ------------------------ | ------------------------------------------------------------ |
 | `apps/game`              | C++20 game server: engine, WebSocket, placeholder game       |
+| `apps/web`               | React + Vite + Tailwind CSS browser app                      |
 | `apps/api`               | Express API (TypeScript, Node 22 runs `.ts` directly)        |
 | `packages/api-schemas`   | Zod schemas shared by the API and the web app (the contract) |
+| `packages/game-protocol` | Zod schemas for the game server's WebSocket messages         |
 | `docs/setup/`            | One file per setup step: what, how, why                      |
 | `docs/wsl-quickstart.md` | Setting up a fresh WSL machine                               |
 
@@ -32,7 +34,8 @@ pnpm test          # Vitest in every package
 pnpm format        # Prettier (format:check in CI)
 ```
 
-One package: `pnpm --filter @sauna/api test`.
+One package: `pnpm --filter @sauna/api test`. Dev servers: `pnpm --filter @sauna/api dev`
+(port 3000), `pnpm --filter @sauna/web dev` (port 5173, proxies `/api` and `/game`).
 
 Before you say a change is done, make this pass:
 
@@ -60,6 +63,12 @@ clang-format -i $(git ls-files '*.cpp' '*.hpp')
 - **No build step for TypeScript.** `noEmit` everywhere; packages export their `.ts` source.
 - **Every request/response shape** goes in `packages/api-schemas` as a Zod schema with an inferred
   type. The API parses what it sends; the web app parses what it receives.
+- **The browser talks only to its own origin**: `/api/...` for the API, `/game` for the game
+  WebSocket. Vite (dev) and nginx (Docker) forward them. Never hard-code hosts or ports.
+- **Game protocol changes touch both sides**: `apps/game/src/engine/room.hpp` (and the game's
+  `onInput`/`snapshot`) and `packages/game-protocol`, in the same commit.
+- **React:** function components, logic in plain tested functions, components only wire it up.
+  Styling with Tailwind classes. Follow the `react-hooks` lint rules (no ref writes in render).
 - **Dependencies as arguments, no singletons.** Only `main.ts` reads the environment and builds
   real services (database, etc.). Everything else receives them, so tests pass fakes.
 - **Tests sit next to the code** as `*.test.ts`. New behaviour comes with a test.

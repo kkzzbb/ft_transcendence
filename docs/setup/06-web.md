@@ -1,0 +1,74 @@
+# Step 6: Web app and game protocol
+
+## What
+
+| Path                     | Purpose                                                       |
+| ------------------------ | ------------------------------------------------------------- |
+| `apps/web`               | The browser app: React, Vite, Tailwind CSS                    |
+| `packages/game-protocol` | Zod schemas for the WebSocket messages of the C++ game server |
+
+The page shows a badge with the API and database health, and draws the Sandbox placeholder game
+from step 5: your dot is green, you move it with WASD or the arrow keys.
+
+| File                    | Purpose                                                      |
+| ----------------------- | ------------------------------------------------------------ |
+| `vite.config.ts`        | Plugins, plus the dev proxy for `/api` and `/game`           |
+| `src/api.ts`            | `fetchHealth()`, checked with `@sauna/api-schemas`           |
+| `src/HealthBadge.tsx`   | The health badge                                             |
+| `src/game/useGame.ts`   | Opens the WebSocket, parses every message, exposes the state |
+| `src/game/GameView.tsx` | Keyboard input and canvas drawing                            |
+| `src/game/input.ts`     | Held keys → direction (pure function, tested)                |
+| `src/game/gameUrl.ts`   | `ws://` or `wss://` + the page's host + `/game`              |
+
+## How
+
+- **Same origin for everything.** The browser only ever talks to the host that served the page:
+  `/api/...` for the API and `/game` for the game server. In development Vite forwards those paths
+  to `localhost:3000` and `localhost:4000`; in Docker nginx does the same (step 7). No URLs or ports
+  are hard-coded in the browser code.
+- **Every message from a server is parsed.** `fetchHealth` parses with `healthResponseSchema`;
+  `useGame` parses each WebSocket message with `parseServerMessage` and the game state with
+  `sandboxStateSchema`. A message that doesn't match is dropped instead of crashing a component.
+- **`packages/game-protocol`** mirrors `apps/game/src/engine/room.hpp`. When the protocol or the
+  game's `state`/`input` changes, change the C++ and this package in the same commit.
+- **Tailwind CSS v4** is loaded by its Vite plugin; `src/index.css` is a single
+  `@import "tailwindcss"`.
+- `tsconfig.json` switches to `"moduleResolution": "Bundler"` and adds the DOM types, because Vite,
+  not Node, resolves the imports here.
+
+Run everything for development, each in its own terminal:
+
+```bash
+pnpm --filter @sauna/api dev
+```
+
+```bash
+cd apps/game && ./build/debug/sauna_game
+```
+
+```bash
+pnpm --filter @sauna/web dev
+```
+
+Then open <http://localhost:5173>. Open a second tab to see two players.
+
+Production build (what Docker serves):
+
+```bash
+pnpm --filter @sauna/web build
+```
+
+## Why
+
+- **React + Vite** is the most common setup, so documentation and help are easy to find, and
+  Vite's dev server reloads instantly.
+- **Tailwind** keeps styles next to the markup and gives us a consistent spacing and colour scale
+  without writing CSS files.
+- **The browser does not trust the servers either.** The subject requires validation on both
+  sides; parsing every response with the shared schemas gives us that and catches a mismatch
+  between front end and back end the moment it happens.
+- **One origin** means no CORS configuration, cookies work without extra flags, and the same build
+  runs in development and behind nginx.
+- **Logic out of components.** Key handling and URL building are plain functions with tests;
+  components only wire them to React. Swapping Sandbox for the real game means a new state schema
+  and a new drawing function, not a rewrite.

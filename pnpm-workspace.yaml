@@ -5,15 +5,23 @@ packages:
 # Every dependency version lives here, once. Packages refer to it with "catalog:".
 catalog:
   "@eslint/js": ^10.0.1
+  "@tailwindcss/vite": ^4.3.5
   "@types/express": ^5.0.6
   "@types/node": ^22.19.0
+  "@types/react": ^19.3.0
+  "@types/react-dom": ^19.3.0
+  "@vitejs/plugin-react": ^6.3.0
   eslint: ^10.15.0
   eslint-config-prettier: ^10.1.8
   eslint-plugin-react-hooks: ^7.1.1
   express: ^5.3.0
   postgres: ^4.1.1
   prettier: ^3.9.10
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  tailwindcss: ^4.3.5
   typescript: ~6.0.3
   typescript-eslint: ^8.72.2
+  vite: ^8.3.8
   vitest: ^5.1.0
   zod: ^4.6.7
