@@ -53,6 +53,14 @@ ctest --preset debug
 clang-format -i $(git ls-files '*.cpp' '*.hpp')
 ```
 
+### Whole stack (Docker)
+
+```bash
+cp .env.example .env
+docker compose up --build --detach --wait   # then https://localhost:8443
+docker compose down
+```
+
 ## Conventions
 
 - **Dependency versions live once**, in the `catalog:` of `pnpm-workspace.yaml`. A package writes
