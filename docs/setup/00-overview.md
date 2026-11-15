@@ -1,0 +1,12 @@
+# Setup overview
+
+The repository is built in numbered steps. Each step is one commit and has its own file here:
+
+| Step | File                          | Adds                                           |
+| ---- | ----------------------------- | ---------------------------------------------- |
+| 1    | `01-repo-basics.md`           | `.gitignore`, `.editorconfig`, README skeleton |
+| 2    | `02-workspace-and-tooling.md` | pnpm workspace, TypeScript, ESLint, Prettier   |
+| 3    | `03-api-schemas.md`           | Shared Zod schemas                             |
+| 4    | `04-api.md`                   | Express API with health check                  |
+
+To set up a new machine, follow [../wsl-quickstart.md](../wsl-quickstart.md).
