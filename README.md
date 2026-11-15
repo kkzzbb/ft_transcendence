@@ -36,11 +36,11 @@ See [docs/wsl-quickstart.md](docs/wsl-quickstart.md) for a fresh WSL machine and
 
 ## Team Information
 
-| Member  | Role(s) | Responsibilities |
-| ------- | ------- | ---------------- |
-| kkzzbb  | _TBD_   | _TBD_            |
-| _TBD_   | _TBD_   | _TBD_            |
-| _TBD_   | _TBD_   | _TBD_            |
+| Member | Role(s) | Responsibilities |
+| ------ | ------- | ---------------- |
+| kkzzbb | _TBD_   | _TBD_            |
+| _TBD_  | _TBD_   | _TBD_            |
+| _TBD_  | _TBD_   | _TBD_            |
 
 ## Project Management
 
@@ -48,13 +48,13 @@ _How work is organized, tools, communication channels._
 
 ## Technical Stack
 
-| Part        | Technology                                  |
-| ----------- | ------------------------------------------- |
-| Web app     | TypeScript, React, Vite, Tailwind CSS       |
-| API         | TypeScript, Node, Express                   |
-| Game server | C++20, CMake                                |
-| Database    | PostgreSQL                                  |
-| Deployment  | Docker Compose, nginx with HTTPS            |
+| Part        | Technology                            |
+| ----------- | ------------------------------------- |
+| Web app     | TypeScript, React, Vite, Tailwind CSS |
+| API         | TypeScript, Node, Express             |
+| Game server | C++20, CMake                          |
+| Database    | PostgreSQL                            |
+| Deployment  | Docker Compose, nginx with HTTPS      |
 
 ## Database Schema
 

@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Every dependency version lives here, once. Packages refer to it with "catalog:".
+catalog:
+  "@eslint/js": ^10.0.1
+  eslint: ^10.15.0
+  eslint-config-prettier: ^10.1.8
+  eslint-plugin-react-hooks: ^7.1.1
+  prettier: ^3.9.10
+  typescript: ~6.0.3
+  typescript-eslint: ^8.72.2
