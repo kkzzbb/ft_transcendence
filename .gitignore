@@ -1,0 +1,23 @@
+# dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# local settings and secrets
+.env
+.env.*
+!.env.example
+
+# tools
+.vite/
+*.tsbuildinfo
+compile_commands.json
+playwright-report/
+test-results/
+
+# editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
