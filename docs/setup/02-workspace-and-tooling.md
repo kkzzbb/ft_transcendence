@@ -59,5 +59,3 @@ pnpm typecheck
 - **Strict types and lint from the first commit.** Turning them on later means fixing hundreds
   of old errors. Starting strict costs nothing.
 - **A formatter ends style discussions.** Nobody reviews spaces or quotes; the tool decides.
-- **Much of our code will be written with AI tools.** Strict checks are the cheapest way to catch
-  their mistakes before a human has to.

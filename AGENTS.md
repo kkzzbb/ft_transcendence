@@ -1,0 +1,69 @@
+# AGENTS.md
+
+Instructions for coding agents working in this repository. `CLAUDE.md` and `GEMINI.md` import
+this file; edit this one, not them.
+
+## Project
+
+SAUNA is a 42 school project (ft_transcendence): a multiplayer browser game with a C++ game server
+and a TypeScript web app. The game itself is not chosen yet, so the code is setup and plumbing,
+not gameplay. The README follows a structure the 42 subject requires; keep its first line and its
+headings.
+
+## Layout
+
+| Path                     | What                                                         |
+| ------------------------ | ------------------------------------------------------------ |
+| `apps/api`               | Express API (TypeScript, Node 22 runs `.ts` directly)        |
+| `packages/api-schemas`   | Zod schemas shared by the API and the web app (the contract) |
+| `docs/setup/`            | One file per setup step: what, how, why                      |
+| `docs/wsl-quickstart.md` | Setting up a fresh WSL machine                               |
+
+## Commands
+
+Run from the repository root. Node 22 and pnpm 10 (`corepack enable`).
+
+```bash
+pnpm install
+pnpm lint          # ESLint, type-aware strictTypeChecked rules
+pnpm typecheck     # tsc in every package
+pnpm test          # Vitest in every package
+pnpm format        # Prettier (format:check in CI)
+```
+
+One package: `pnpm --filter @sauna/api test`.
+
+Before you say a change is done, make this pass:
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm format:check
+```
+
+## Conventions
+
+- **Dependency versions live once**, in the `catalog:` of `pnpm-workspace.yaml`. A package writes
+  `"zod": "catalog:"`. Internal packages use `"workspace:*"`.
+- **TypeScript is strict** (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`,
+  `erasableSyntaxOnly`). No `enum`, no `namespace`, no parameter properties. Import local files
+  with the `.ts` extension. Use `import type` for types.
+- **No build step for TypeScript.** `noEmit` everywhere; packages export their `.ts` source.
+- **Every request/response shape** goes in `packages/api-schemas` as a Zod schema with an inferred
+  type. The API parses what it sends; the web app parses what it receives.
+- **Dependencies as arguments, no singletons.** Only `main.ts` reads the environment and builds
+  real services (database, etc.). Everything else receives them, so tests pass fakes.
+- **Tests sit next to the code** as `*.test.ts`. New behaviour comes with a test.
+- **Formatting:** Prettier, print width 100, 2 spaces. `.editorconfig` and LF line endings.
+- **Secrets** go in `.env` (git-ignored). Add every new variable to `.env.example` with a safe
+  placeholder.
+
+## Docs
+
+The repository is built in numbered steps, each one commit with a file in `docs/setup/` and a row
+in `docs/setup/00-overview.md`. When you add or change a part of the setup, update its doc (What /
+How / Why) and the overview table in the same commit. Keep docs short and plain; explain the why.
+
+## Git
+
+- Small commits with an imperative subject (`Add ...`, `Fix ...`).
+- Never commit `.env`, `node_modules/`, build output, or generated files other than
+  `pnpm-lock.yaml`.
