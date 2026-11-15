@@ -38,9 +38,9 @@ private:
     EventQueue<Event>& events_;
     std::atomic<PlayerId> nextPlayer_{1};
 
-    std::mutex mutex_;  // guards the two maps below
-    std::map<std::string, PlayerId> players_;        // connection id -> player
-    std::map<PlayerId, ix::WebSocket*> sockets_;     // player -> open socket
+    std::mutex mutex_;                            // guards the two maps below
+    std::map<std::string, PlayerId> players_;     // connection id -> player
+    std::map<PlayerId, ix::WebSocket*> sockets_;  // player -> open socket
 };
 
 }  // namespace sauna

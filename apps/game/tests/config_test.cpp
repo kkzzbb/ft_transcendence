@@ -23,7 +23,8 @@ TEST_CASE("readConfig uses defaults when nothing is set") {
 }
 
 TEST_CASE("readConfig reads the port and tick rate") {
-    const auto config = sauna::readConfig(fakeEnv({{"GAME_PORT", "5000"}, {"GAME_TICK_RATE", "60"}}));
+    const auto config =
+        sauna::readConfig(fakeEnv({{"GAME_PORT", "5000"}, {"GAME_TICK_RATE", "60"}}));
     CHECK(config.port == 5000);
     CHECK(config.tickRate == 60);
 }

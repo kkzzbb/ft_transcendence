@@ -58,7 +58,8 @@ void Room::step(double dt) {
 }
 
 void Room::publish() {
-    outbox_.broadcast(json{{"type", "state"}, {"tick", tick_}, {"state", game_->snapshot()}}.dump());
+    outbox_.broadcast(
+        json{{"type", "state"}, {"tick", tick_}, {"state", game_->snapshot()}}.dump());
 }
 
 }  // namespace sauna
