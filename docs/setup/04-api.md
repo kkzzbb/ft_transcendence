@@ -35,8 +35,8 @@ pnpm --filter @sauna/api dev
 curl http://localhost:3000/api/health
 ```
 
-Without a `DATABASE_URL` the answer is `{"status":"ok","db":"down"}`. That is expected until
-Postgres is added in step 8.
+Without a `DATABASE_URL` the answer is `{"status":"ok","db":"down"}`. To run it against a real
+database, see [step 8](08-database.md).
 
 ## Why
 

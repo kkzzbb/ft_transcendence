@@ -1,0 +1,7 @@
+# Development only: publishes Postgres on this machine (localhost only) so the API can run
+# outside Docker with `pnpm --filter @sauna/api dev`.
+#   docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db
+services:
+  db:
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"

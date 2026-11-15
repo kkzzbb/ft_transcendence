@@ -11,5 +11,6 @@ The repository is built in numbered steps. Each step is one commit and has its o
 | 5    | `05-game-server.md`           | C++ game server: engine, WebSocket, Sandbox    |
 | 6    | `06-web.md`                   | React web app and the game protocol schemas    |
 | 7    | `07-docker.md`                | Docker Compose, nginx with HTTPS               |
+| 8    | `08-database.md`              | PostgreSQL                                     |
 
 To set up a new machine, follow [../wsl-quickstart.md](../wsl-quickstart.md).

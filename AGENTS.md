@@ -12,15 +12,18 @@ headings.
 
 ## Layout
 
-| Path                     | What                                                         |
-| ------------------------ | ------------------------------------------------------------ |
-| `apps/game`              | C++20 game server: engine, WebSocket, placeholder game       |
-| `apps/web`               | React + Vite + Tailwind CSS browser app                      |
-| `apps/api`               | Express API (TypeScript, Node 22 runs `.ts` directly)        |
-| `packages/api-schemas`   | Zod schemas shared by the API and the web app (the contract) |
-| `packages/game-protocol` | Zod schemas for the game server's WebSocket messages         |
-| `docs/setup/`            | One file per setup step: what, how, why                      |
-| `docs/wsl-quickstart.md` | Setting up a fresh WSL machine                               |
+| Path                     | What                                                                |
+| ------------------------ | ------------------------------------------------------------------- |
+| `apps/game`              | C++20 game server: engine, WebSocket, placeholder game              |
+| `apps/web`               | React + Vite + Tailwind CSS browser app                             |
+| `apps/api`               | Express API (TypeScript, Node 22 runs `.ts` directly)               |
+| `packages/api-schemas`   | Zod schemas shared by the API and the web app (the contract)        |
+| `packages/game-protocol` | Zod schemas for the game server's WebSocket messages                |
+| `infra/nginx`            | nginx image: builds the web app, HTTPS, forwards `/api` and `/game` |
+| `compose.yaml`           | All services (nginx, api, game, db); only nginx is published        |
+| `compose.dev.yaml`       | Dev override: publishes Postgres on 127.0.0.1:5432                  |
+| `docs/setup/`            | One file per setup step: what, how, why                             |
+| `docs/wsl-quickstart.md` | Setting up a fresh WSL machine                                      |
 
 ## Commands
 
@@ -59,6 +62,7 @@ clang-format -i $(git ls-files '*.cpp' '*.hpp')
 cp .env.example .env
 docker compose up --build --detach --wait   # then https://localhost:8443
 docker compose down
+docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db   # Postgres on localhost for dev
 ```
 
 ## Conventions
@@ -83,6 +87,9 @@ docker compose down
 - **Formatting:** Prettier, print width 100, 2 spaces. `.editorconfig` and LF line endings.
 - **Secrets** go in `.env` (git-ignored). Add every new variable to `.env.example` with a safe
   placeholder.
+- **Docker:** only nginx publishes a port. New services get a health check, run as a non-root
+  user, and exit cleanly on `SIGTERM`. New HTTP routes or WebSocket paths need a matching
+  `location` in `infra/nginx/nginx.conf` and a proxy entry in `apps/web/vite.config.ts`.
 
 ### C++ (`apps/game`)
 

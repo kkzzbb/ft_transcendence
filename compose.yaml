@@ -28,6 +28,10 @@ services:
       dockerfile: apps/api/Dockerfile
     environment:
       PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-sauna}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-sauna}
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       test:
         [
@@ -53,5 +57,21 @@ services:
       retries: 10
     restart: unless-stopped
 
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sauna}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-sauna}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
 volumes:
   certs:
+  db-data:
