@@ -8,6 +8,9 @@ Run these in an Ubuntu terminal inside WSL, not in Windows PowerShell.
 sudo apt update && sudo apt install -y git curl build-essential cmake clang-format
 ```
 
+Use Ubuntu 24.04 (check with `lsb_release -d`): its `clang-format --version` is 18, the same as CI.
+Other versions format some C++ differently and the CI check fails.
+
 ## 2. Node 22 and pnpm (no sudo needed)
 
 ```bash

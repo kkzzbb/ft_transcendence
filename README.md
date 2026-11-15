@@ -25,14 +25,46 @@ docker compose up --build --detach --wait
 
 Then open <https://localhost:8443> and accept the self-signed certificate.
 
-### Develop
+### Team setup
+
+Everyone uses the same tools and versions, so code that passes on your machine passes in CI.
+
+| Tool         | Version                     | Why this version                                          |
+| ------------ | --------------------------- | --------------------------------------------------------- |
+| Node         | 22 (`.nvmrc`)               | Runs the API's `.ts` files directly                       |
+| pnpm         | 10.28.0                     | Pinned in `package.json` (`packageManager`)               |
+| clang-format | 18                          | Same as CI (Ubuntu 24.04); others format code differently |
+| CMake        | 3.20+                       | Game server build presets                                 |
+| Docker       | Desktop, WSL integration on | Runs the whole stack                                      |
+
+1. **Install the tools** in a WSL Ubuntu terminal, following
+   [docs/wsl-quickstart.md](docs/wsl-quickstart.md) steps 1–4.
+2. **Clone and set up:**
+
+   ```bash
+   git clone https://github.com/kkzzbb/SAUNA.git && cd SAUNA
+   bash scripts/setup.sh
+   ```
+
+   It checks your tools, creates `.env`, installs dependencies, builds the game server and runs
+   every test. Fix anything it marks `✗` or `!` and run it again until it says **All set**.
+
+3. **Edit `.env`** and change `POSTGRES_PASSWORD`. Never commit `.env`.
+4. **Run it:** `docker compose up --build --detach --wait`, then open <https://localhost:8443>.
+   For instant reload while coding, see step 7 of the quickstart.
+
+### Before you push
+
+CI runs these on every push and pull request. Run them first so it stays green:
 
 ```bash
-bash scripts/setup.sh
+pnpm format && pnpm lint && pnpm typecheck && pnpm test     # TypeScript
+cd apps/game && clang-format -i $(git ls-files '*.cpp' '*.hpp') \
+  && cmake --build --preset debug -j && ctest --preset debug  # C++
 ```
 
-See [docs/wsl-quickstart.md](docs/wsl-quickstart.md) for a fresh WSL machine and
-[docs/setup/](docs/setup/00-overview.md) for what each part of the setup does and why.
+Commit rules and code conventions are in [AGENTS.md](AGENTS.md);
+[docs/setup/](docs/setup/00-overview.md) explains what each part of the setup does and why.
 
 ## Team Information
 
