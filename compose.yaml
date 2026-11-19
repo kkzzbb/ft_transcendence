@@ -46,7 +46,9 @@ services:
     restart: unless-stopped
 
   game:
-    build: apps/game
+    build:
+      context: .
+      dockerfile: apps/game/Dockerfile
     environment:
       GAME_PORT: 4000
       GAME_TICK_RATE: ${GAME_TICK_RATE:-30}

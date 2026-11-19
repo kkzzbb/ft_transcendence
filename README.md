@@ -2,7 +2,7 @@ _This project has been created as part of the 42 curriculum by kkzzbb, <login2>,
 
 # SAUNA
 
-A multiplayer browser game with a C++ game server and a TypeScript web app.
+A multiplayer browser game, written in TypeScript end to end: web app, API and game server.
 The game itself is still being chosen; this repository currently holds the project setup.
 
 ## Description
@@ -14,7 +14,7 @@ _To be written once the game is chosen: goal, overview, key features._
 ### Requirements
 
 - Docker with Docker Compose
-- For development: Node 22, pnpm 10, CMake 3.20+, a C++20 compiler, clang-format
+- For development: Node 22, pnpm 10, the GitHub CLI (`gh`)
 
 ### Run everything
 
@@ -29,13 +29,12 @@ Then open <https://localhost:8443> and accept the self-signed certificate.
 
 Everyone uses the same tools and versions, so code that passes on your machine passes in CI.
 
-| Tool         | Version                     | Why this version                                          |
-| ------------ | --------------------------- | --------------------------------------------------------- |
-| Node         | 22 (`.nvmrc`)               | Runs the API's `.ts` files directly                       |
-| pnpm         | 10.28.0                     | Pinned in `package.json` (`packageManager`)               |
-| clang-format | 18                          | Same as CI (Ubuntu 24.04); others format code differently |
-| CMake        | 3.20+                       | Game server build presets                                 |
-| Docker       | Desktop, WSL integration on | Runs the whole stack                                      |
+| Tool       | Version                     | Why this version                            |
+| ---------- | --------------------------- | ------------------------------------------- |
+| Node       | 22 (`.nvmrc`)               | Runs the API's `.ts` files directly         |
+| pnpm       | 10.28.0                     | Pinned in `package.json` (`packageManager`) |
+| GitHub CLI | any recent (`gh`)           | Issues and pull requests from the terminal  |
+| Docker     | Desktop, WSL integration on | Runs the whole stack                        |
 
 1. **Install the tools** in a WSL Ubuntu terminal, following
    [docs/wsl-quickstart.md](docs/wsl-quickstart.md) steps 1–4.
@@ -46,8 +45,7 @@ Everyone uses the same tools and versions, so code that passes on your machine p
    bash scripts/setup.sh
    ```
 
-   It checks your tools, creates `.env`, installs dependencies, builds the game server and runs
-   every test. Fix anything it marks `✗` or `!` and run it again until it says **All set**.
+   It checks your tools, creates `.env`, installs dependencies and runs every check and test. Fix anything it marks `✗` or `!` and run it again until it says **All set**.
 
 3. **Edit `.env`** and change `POSTGRES_PASSWORD`. Never commit `.env`.
 4. **Run it:** `docker compose up --build --detach --wait`, then open <https://localhost:8443>.
@@ -58,12 +56,11 @@ Everyone uses the same tools and versions, so code that passes on your machine p
 CI runs these on every push and pull request. Run them first so it stays green:
 
 ```bash
-pnpm format && pnpm lint && pnpm typecheck && pnpm test     # TypeScript
-cd apps/game && clang-format -i $(git ls-files '*.cpp' '*.hpp') \
-  && cmake --build --preset debug -j && ctest --preset debug  # C++
+pnpm format && pnpm lint && pnpm typecheck && pnpm test
 ```
 
-Commit rules and code conventions are in [AGENTS.md](AGENTS.md);
+Every change goes through an issue and a pull request (see Project Management below). Commit
+rules and code conventions are in [AGENTS.md](AGENTS.md);
 [docs/setup/](docs/setup/00-overview.md) explains what each part of the setup does and why.
 
 ## Team Information
@@ -76,7 +73,16 @@ Commit rules and code conventions are in [AGENTS.md](AGENTS.md);
 
 ## Project Management
 
-_How work is organized, tools, communication channels._
+All work is tracked on GitHub:
+
+- **Issues** describe each piece of work (task or bug template) and who is assigned to it.
+- **One branch per issue** (`12-login-page`), never a direct push to `main`.
+- **Pull requests** link their issue (`Closes #12`), must pass CI and get one teammate's approval,
+  and are squash-merged so `main` has one commit per change.
+
+The full workflow is in [docs/setup/10-github-workflow.md](docs/setup/10-github-workflow.md).
+
+_Communication channels and meeting rhythm: to be written._
 
 ## Technical Stack
 
@@ -84,7 +90,7 @@ _How work is organized, tools, communication channels._
 | ----------- | ------------------------------------- |
 | Web app     | TypeScript, React, Vite, Tailwind CSS |
 | API         | TypeScript, Node, Express             |
-| Game server | C++20, CMake                          |
+| Game server | TypeScript, Node, ws                  |
 | Database    | PostgreSQL                            |
 | Deployment  | Docker Compose, nginx with HTTPS      |
 
