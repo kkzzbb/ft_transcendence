@@ -15,7 +15,7 @@ Four small files at the root of the repository:
 
 - `.gitignore` lists `node_modules/`, build folders (`dist/`, `build/`), and every `.env` file
   except `.env.example`.
-- `.editorconfig` sets 2 spaces for everything and 4 spaces for C++. Most editors read it
+- `.editorconfig` sets 2 spaces for everything. Most editors read it
   automatically; VS Code needs the "EditorConfig" extension.
 - `.gitattributes` has `* text=auto eol=lf`, so files are stored with `\n` line endings no
   matter who commits them.

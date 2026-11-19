@@ -26,19 +26,6 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
-  game:
-    runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: apps/game
-    steps:
-      - uses: actions/checkout@v5
-      - name: Check formatting
-        run: clang-format --dry-run --Werror $(git ls-files '*.cpp' '*.hpp')
-      - run: cmake --preset debug
-      - run: cmake --build --preset debug -j"$(nproc)"
-      - run: ctest --preset debug
-
   stack:
     runs-on: ubuntu-24.04
     steps:

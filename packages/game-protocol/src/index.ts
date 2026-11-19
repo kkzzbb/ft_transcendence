@@ -1,16 +1,22 @@
 import { z } from "zod";
 
-// The WebSocket protocol between the browser and the C++ game server (apps/game).
-// It must match apps/game/src/engine/room.hpp; change both in the same commit.
+// The WebSocket protocol between the browser (apps/web) and the game server (apps/game).
+// Both sides import this package, so a change here is checked on both sides at once.
+//
+//   client -> server  {"type":"input","data":{...}}
+//   server -> client  {"type":"welcome","player":<id>}
+//                     {"type":"state","tick":<n>,"state":{...}}
+//                     {"type":"error","message":"..."}
 
-/** Browser -> game server. `data` depends on the game. */
-export interface InputMessage<T> {
-  type: "input";
-  data: T;
-}
+/** The largest client message the game server accepts, in bytes. */
+export const maxClientMessageBytes = 4096;
+
+/** Browser -> game server. `data` depends on the game, which validates it itself. */
+export const clientMessageSchema = z.object({ type: z.literal("input"), data: z.unknown() });
+export type ClientMessage = z.infer<typeof clientMessageSchema>;
 
 export function inputMessage(data: unknown): string {
-  const message: InputMessage<unknown> = { type: "input", data };
+  const message: ClientMessage = { type: "input", data };
   return JSON.stringify(message);
 }
 
@@ -22,8 +28,12 @@ export const serverMessageSchema = z.discriminatedUnion("type", [
 ]);
 export type ServerMessage = z.infer<typeof serverMessageSchema>;
 
-/** Parses one raw WebSocket message; returns undefined for anything that doesn't match. */
-export function parseServerMessage(raw: unknown): ServerMessage | undefined {
+export function encodeServerMessage(message: ServerMessage): string {
+  return JSON.stringify(message);
+}
+
+/** Parses JSON text with `schema`; returns undefined for anything that doesn't match. */
+function parseJson<T>(schema: z.ZodType<T>, raw: unknown): T | undefined {
   if (typeof raw !== "string") return undefined;
   let json: unknown;
   try {
@@ -31,15 +41,25 @@ export function parseServerMessage(raw: unknown): ServerMessage | undefined {
   } catch {
     return undefined;
   }
-  const result = serverMessageSchema.safeParse(json);
+  const result = schema.safeParse(json);
   return result.success ? result.data : undefined;
 }
 
+/** Parses one raw WebSocket message from the server (used by the browser). */
+export function parseServerMessage(raw: unknown): ServerMessage | undefined {
+  return parseJson(serverMessageSchema, raw);
+}
+
+/** Parses one raw WebSocket message from a client (used by the game server). */
+export function parseClientMessage(raw: unknown): ClientMessage | undefined {
+  return parseJson(clientMessageSchema, raw);
+}
+
 // ---------------------------------------------------------------------------------------------
-// Sandbox: the placeholder game (apps/game/src/games/sandbox.hpp).
+// Sandbox: the placeholder game (apps/game/src/games/sandbox.ts).
 // ---------------------------------------------------------------------------------------------
 
-/** The direction to move in; each axis from -1 to 1. */
+/** The direction to move in; each axis from -1 to 1 (finite numbers only). */
 export const sandboxInputSchema = z.object({
   x: z.number().min(-1).max(1),
   y: z.number().min(-1).max(1),

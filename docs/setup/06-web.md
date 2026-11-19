@@ -2,10 +2,10 @@
 
 ## What
 
-| Path                     | Purpose                                                       |
-| ------------------------ | ------------------------------------------------------------- |
-| `apps/web`               | The browser app: React, Vite, Tailwind CSS                    |
-| `packages/game-protocol` | Zod schemas for the WebSocket messages of the C++ game server |
+| Path                     | Purpose                                              |
+| ------------------------ | ---------------------------------------------------- |
+| `apps/web`               | The browser app: React, Vite, Tailwind CSS           |
+| `packages/game-protocol` | Zod schemas for the game server's WebSocket messages |
 
 The page shows a badge with the API and database health, and draws the Sandbox placeholder game
 from step 5: your dot is green, you move it with WASD or the arrow keys.
@@ -29,8 +29,8 @@ from step 5: your dot is green, you move it with WASD or the arrow keys.
 - **Every message from a server is parsed.** `fetchHealth` parses with `healthResponseSchema`;
   `useGame` parses each WebSocket message with `parseServerMessage` and the game state with
   `sandboxStateSchema`. A message that doesn't match is dropped instead of crashing a component.
-- **`packages/game-protocol`** mirrors `apps/game/src/engine/room.hpp`. When the protocol or the
-  game's `state`/`input` changes, change the C++ and this package in the same commit.
+- **`packages/game-protocol`** is imported by both the web app and the game server, so a change
+  to the protocol or to a game's `state`/`input` schema is type-checked on both sides at once.
 - **Tailwind CSS v4** is loaded by its Vite plugin; `src/index.css` is a single
   `@import "tailwindcss"`.
 - `tsconfig.json` switches to `"moduleResolution": "Bundler"` and adds the DOM types, because Vite,
@@ -43,7 +43,7 @@ pnpm --filter @sauna/api dev
 ```
 
 ```bash
-cd apps/game && ./build/debug/sauna_game
+pnpm --filter @sauna/game dev
 ```
 
 ```bash

@@ -5,32 +5,33 @@ this file; edit this one, not them.
 
 ## Project
 
-SAUNA is a 42 school project (ft_transcendence): a multiplayer browser game with a C++ game server
-and a TypeScript web app. The game itself is not chosen yet, so the code is setup and plumbing,
-not gameplay. The README follows a structure the 42 subject requires; keep its first line and its
-headings.
+SAUNA is a 42 school project (ft_transcendence): a multiplayer browser game, written in TypeScript
+end to end (web app, API, game server). The game itself is not chosen yet, so the code is setup
+and plumbing, not gameplay. The README follows a structure the 42 subject requires; keep its
+first line and its headings.
 
 ## Layout
 
 | Path                     | What                                                                |
 | ------------------------ | ------------------------------------------------------------------- |
-| `apps/game`              | C++20 game server: engine, WebSocket, placeholder game              |
+| `apps/game`              | Game server (Node 22, `ws`): engine, WebSocket, placeholder game    |
 | `apps/web`               | React + Vite + Tailwind CSS browser app                             |
 | `apps/api`               | Express API (TypeScript, Node 22 runs `.ts` directly)               |
 | `packages/api-schemas`   | Zod schemas shared by the API and the web app (the contract)        |
-| `packages/game-protocol` | Zod schemas for the game server's WebSocket messages                |
+| `packages/game-protocol` | Zod schemas for the game WebSocket, used by web app and game server |
 | `infra/nginx`            | nginx image: builds the web app, HTTPS, forwards `/api` and `/game` |
 | `compose.yaml`           | All services (nginx, api, game, db); only nginx is published        |
 | `compose.dev.yaml`       | Dev override: publishes Postgres on 127.0.0.1:5432                  |
 | `scripts/setup.sh`       | Development setup and checks                                        |
-| `.github/workflows/`     | CI: TypeScript checks, C++ build/tests, full Docker stack           |
+| `.github/workflows/`     | CI: TypeScript checks and tests, full Docker stack                  |
+| `.github/ISSUE_TEMPLATE` | Issue templates (task, bug); `pull_request_template.md` next to it  |
 | `docs/setup/`            | One file per setup step: what, how, why                             |
 | `docs/wsl-quickstart.md` | Setting up a fresh WSL machine                                      |
 
 ## Commands
 
 Run from the repository root. Node 22 and pnpm 10 (`corepack enable`). First time:
-`bash scripts/setup.sh` (checks tools, creates `.env`, installs, builds, runs every test).
+`bash scripts/setup.sh` (checks tools, creates `.env`, installs, runs every check).
 
 ```bash
 pnpm install
@@ -41,22 +42,13 @@ pnpm format        # Prettier (format:check in CI)
 ```
 
 One package: `pnpm --filter @sauna/api test`. Dev servers: `pnpm --filter @sauna/api dev`
-(port 3000), `pnpm --filter @sauna/web dev` (port 5173, proxies `/api` and `/game`).
+(port 3000), `pnpm --filter @sauna/game dev` (port 4000), `pnpm --filter @sauna/web dev`
+(port 5173, proxies `/api` and `/game`).
 
 Before you say a change is done, make this pass:
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test && pnpm format:check
-```
-
-### Game server (C++)
-
-From `apps/game`. CMake downloads its libraries (IXWebSocket, nlohmann/json, doctest).
-
-```bash
-cmake --preset debug && cmake --build --preset debug -j   # Debug, ASan/UBSan, tests
-ctest --preset debug
-clang-format -i $(git ls-files '*.cpp' '*.hpp')
 ```
 
 ### Whole stack (Docker)
@@ -80,8 +72,9 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db   # Pos
   type. The API parses what it sends; the web app parses what it receives.
 - **The browser talks only to its own origin**: `/api/...` for the API, `/game` for the game
   WebSocket. Vite (dev) and nginx (Docker) forward them. Never hard-code hosts or ports.
-- **Game protocol changes touch both sides**: `apps/game/src/engine/room.hpp` (and the game's
-  `onInput`/`snapshot`) and `packages/game-protocol`, in the same commit.
+- **The game protocol lives in `packages/game-protocol`**: message schemas and each game's
+  input/state schemas. The game server and the web app both import it; never redefine a message
+  shape in either app.
 - **React:** function components, logic in plain tested functions, components only wire it up.
   Styling with Tailwind classes. Follow the `react-hooks` lint rules (no ref writes in render).
 - **Dependencies as arguments, no singletons.** Only `main.ts` reads the environment and builds
@@ -94,33 +87,49 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db   # Pos
   user, and exit cleanly on `SIGTERM`. New HTTP routes or WebSocket paths need a matching
   `location` in `infra/nginx/nginx.conf` and a proxy entry in `apps/web/vite.config.ts`.
 
-### C++ (`apps/game`)
+### Game server (`apps/game`)
 
-- C++20, `-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Werror` on our targets. Formatting is
-  `.clang-format` at the root (Google base, 4 spaces, 100 columns).
 - The server is authoritative: clients send input, the server decides. A game is one class
-  implementing `sauna::Game` (`src/engine/game.hpp`); it never touches the network or the clock.
-- Only the game loop thread touches a `Game` or the `Room`. Network threads only push into
-  `EventQueue`. Don't add locks to game code.
-- Validate every field of client input in `Game::onInput` and return `false` on anything odd.
-- Everything outside `src/net` and `main.cpp` must be unit-testable without sockets; add tests in
-  `tests/` and list new files in `CMakeLists.txt`.
-- The wire protocol is documented in `src/engine/room.hpp` and `docs/setup/05-game-server.md`.
+  implementing `Game` (`src/engine/game.ts`); it never touches the network or the clock.
+- Games advance only in `update(dt)` with the fixed `dt`. No `Date.now()`, timers or randomness
+  without a seed inside game code, so tests are deterministic.
+- Validate every field of client input in `Game.onInput` with a schema from
+  `@sauna/game-protocol` and return `false` on anything odd.
+- Everything outside `src/net` and `main.ts` must be unit-testable without sockets.
+- The wire protocol is documented in `packages/game-protocol` and `docs/setup/05-game-server.md`.
 
 ## CI
 
 `.github/workflows/ci.yml` runs on every push to `main` and every pull request: Prettier, ESLint,
-`tsc`, Vitest and the web build; `clang-format --dry-run --Werror`, the C++ debug build and
-`ctest`; and `docker compose up --wait` with a health check through nginx. Keep it green.
+`tsc`, Vitest and the web build; and `docker compose up --wait` with a health check through
+nginx. Keep it green.
 
 ## Docs
 
-The repository is built in numbered steps, each one commit with a file in `docs/setup/` and a row
-in `docs/setup/00-overview.md`. When you add or change a part of the setup, update its doc (What /
-How / Why) and the overview table in the same commit. Keep docs short and plain; explain the why.
+The repository is built in numbered steps, each with a file in `docs/setup/` and a row in
+`docs/setup/00-overview.md`. When you add or change a part of the setup, update its doc (What /
+How / Why) and the overview table in the same pull request. Keep docs short and plain; explain
+the why.
+
+## Workflow: issues and pull requests
+
+All work goes through GitHub (`gh` CLI). Details: `docs/setup/10-github-workflow.md`.
+
+1. **Issue first.** Find the issue for the work (`gh issue list`) or create one with
+   `gh issue create` using a template in `.github/ISSUE_TEMPLATE/`: why, what, done when.
+2. **Branch from an up-to-date `main`**, named `<issue-number>-<short-name>`, e.g.
+   `12-login-page`. Never commit directly to `main`.
+3. **Pull request** with `gh pr create`, filling in `.github/pull_request_template.md`. The body
+   says `Closes #<issue>` so merging closes the issue. One issue per pull request; keep it small.
+4. **CI must be green** and a teammate must approve before merging. Merge with "Squash and merge"
+   so `main` has one commit per pull request, then delete the branch.
+
+As an agent: create the issue and the pull request when you are asked to do work, but never
+merge a pull request, approve one, or push to `main` unless explicitly told to.
 
 ## Git
 
-- Small commits with an imperative subject (`Add ...`, `Fix ...`).
+- Small commits with an imperative subject (`Add ...`, `Fix ...`). The pull request title follows
+  the same style; it becomes the commit subject on `main` after the squash.
 - Never commit `.env`, `node_modules/`, build output, or generated files other than
   `pnpm-lock.yaml`.

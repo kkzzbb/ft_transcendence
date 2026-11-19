@@ -5,11 +5,10 @@ Run these in an Ubuntu terminal inside WSL, not in Windows PowerShell.
 ## 1. Packages
 
 ```bash
-sudo apt update && sudo apt install -y git curl build-essential cmake clang-format
+sudo apt update && sudo apt install -y git curl gh
 ```
 
-Use Ubuntu 24.04 (check with `lsb_release -d`): its `clang-format --version` is 18, the same as CI.
-Other versions format some C++ differently and the CI check fails.
+`gh` is the GitHub CLI, used for issues and pull requests (see step 4).
 
 ## 2. Node 22 and pnpm (no sudo needed)
 
@@ -47,7 +46,8 @@ git config --global user.email "you@example.com"
 gh auth login
 ```
 
-Choose GitHub.com, HTTPS, and log in through the browser.
+Choose GitHub.com, HTTPS, and log in through the browser. How we use issues and pull requests is
+in [setup/10-github-workflow.md](setup/10-github-workflow.md).
 
 ## 5. Get the project
 
@@ -62,8 +62,7 @@ cd SAUNA
 bash scripts/setup.sh
 ```
 
-It checks your tools, creates `.env`, installs everything, builds the game server and runs all the
-tests. Edit `.env` and change `POSTGRES_PASSWORD`.
+It checks your tools, creates `.env`, installs everything and runs all the checks and tests. Edit `.env` and change `POSTGRES_PASSWORD`.
 
 ## 7. Run it
 
@@ -86,7 +85,7 @@ pnpm --filter @sauna/api dev
 ```
 
 ```bash
-apps/game/build/debug/sauna_game
+pnpm --filter @sauna/game dev
 ```
 
 ```bash

@@ -12,7 +12,6 @@ coverage/
 # tools
 .vite/
 *.tsbuildinfo
-compile_commands.json
 playwright-report/
 test-results/
 
