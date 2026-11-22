@@ -135,7 +135,15 @@ person. Online, every player uses the 1P keys in their own browser.
 
 The local split screen stays useful: it becomes the spectator view.
 
-## 2. Architecture
+## 2. System Architecture & Tech Stack
+
+| Service           | Technology                                   | Responsibility                                                                                                                                                          |
+| :---------------- | :------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Reverse Proxy** | **nginx**                                    | Terminates HTTPS (TLS), serves the built web app, forwards `/api` and upgrades `/game` to WebSocket (`wss://`). The only service with a public port.                    |
+| **Frontend UI**   | **Vite + React (TypeScript) + Tailwind CSS** | Draws the sauna rooms on a canvas, the split-screen view, HUD (thermometer, item slots, recharge rings), shell game and pump panels, effects, lobby, profiles and chat. |
+| **API Backend**   | **Express (TypeScript, Node 22)**            | REST routes, sign-up and login (JWT), OAuth 2.0, avatars, friends, chat, match history, stats and ELO.                                                                  |
+| **Game Server**   | **Node 22 + `ws` (TypeScript)**              | The authoritative real-time engine: temperatures, cooling, items, ice bucket targeting, mini-game results, AI ducks and win check, one room per match at 30 ticks/s.    |
+| **Database**      | **PostgreSQL 18**                            | Permanent storage for users, hashed passwords, friendships, private messages, match history and ratings.                                                                |
 
 The services are the ones already in `compose.yaml`. Only nginx publishes a port.
 
@@ -170,10 +178,6 @@ The services are the ones already in `compose.yaml`. Only nginx publishes a port
 | Accounts and stats  | API (`apps/api`) and PostgreSQL: players, match history, wins                                                 |
 | Message shapes      | `packages/game-protocol`: shared by the web app and the game server                                           |
 
-The prototype notes mention a C++ game server. The team has since moved the game server to
-TypeScript (see `docs/setup/05-game-server.md`), so the rules are written in TypeScript and share
-their Zod schemas with the web app.
-
 ### Who does what
 
 - **The game server is the truth.** One `LastSaunaStanding` class implements the existing `Game`
@@ -191,14 +195,6 @@ their Zod schemas with the web app.
 - **One login for both.** The API issues a JWT in an HTTP-only cookie. The WebSocket upgrade to
   `/game` carries that cookie and the game server verifies it with the same secret (`JWT_SECRET`
   in `.env`). No token appears in a URL.
-
-### Why no Redis or separate AI service (for now)
-
-- **One game server process holds every room in memory.** A player who reloads the page
-  reconnects within a grace period and gets their duck back. Redis only helps with several game
-  server instances, which a school project does not need.
-- **AI ducks are cheap.** Their logic is a small decision list run once per tick, so they live
-  inside the game server. Fewer containers means fewer things to explain at the evaluation.
 
 ## 3. AI ducks
 
