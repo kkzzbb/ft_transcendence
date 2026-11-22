@@ -52,8 +52,8 @@ in [setup/10-github-workflow.md](setup/10-github-workflow.md).
 ## 5. Get the project
 
 ```bash
-git clone https://github.com/kkzzbb/SAUNA.git
-cd SAUNA
+git clone https://github.com/kkzzbb/ft_transcendence.git
+cd ft_transcendence
 ```
 
 ## 6. Install and check

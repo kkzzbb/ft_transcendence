@@ -1,6 +1,6 @@
 _This project has been created as part of the 42 curriculum by kkzzbb, <login2>, <login3>._
 
-# SAUNA
+# ft_transcendence
 
 A multiplayer browser game, written in TypeScript end to end: web app, API and game server.
 The game itself is still being chosen; this repository currently holds the project setup.
@@ -41,7 +41,7 @@ Everyone uses the same tools and versions, so code that passes on your machine p
 2. **Clone and set up:**
 
    ```bash
-   git clone https://github.com/kkzzbb/SAUNA.git && cd SAUNA
+   git clone https://github.com/kkzzbb/ft_transcendence.git && cd ft_transcendence
    bash scripts/setup.sh
    ```
 
