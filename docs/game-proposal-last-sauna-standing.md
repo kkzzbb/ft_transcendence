@@ -267,7 +267,6 @@ are needed to pass.
 | --------- | ----------------------------------------------------------- | ----- | ------ |
 | Web       | Frameworks for frontend and backend (React + Express)       | Major | 2      |
 | Web       | Real-time features with WebSockets (`ws`)                   | Major | 2      |
-| Web       | Users interact (chat, profiles, friends)                    | Major | 2      |
 | User mgmt | Standard user management (avatars, profile, online status)  | Major | 2      |
 | User mgmt | OAuth 2.0 (google)                                          | Minor | 1      |
 | User mgmt | Game statistics and match history (wins, temperatures, ELO) | Minor | 1      |
@@ -279,7 +278,7 @@ are needed to pass.
 | Gaming    | Tournament system (stretch)                                 | Minor | 1      |
 | AI        | AI opponent (AI ducks, same inputs as a person)             | Major | 2      |
 | Web       | ORM for the database (only if we adopt one)                 | Minor | 1      |
-| **Total** |                                                             |       | **22** |
+| **Total** |                                                             |       | **20** |
 
 The modules the game supports best: web-based game, remote players, multiplayer (3+), AI
 opponent, game customization and game statistics. Together with frameworks and WebSockets that is
