@@ -273,7 +273,7 @@ are needed to pass.
 | Web       | Real-time features with WebSockets (`ws`)                   | Major | 2      |
 | Web       | Users interact (chat, profiles, friends)                    | Major | 2      |
 | User mgmt | Standard user management (avatars, profile, online status)  | Major | 2      |
-| User mgmt | OAuth 2.0 (google)                                              | Minor | 1      |
+| User mgmt | OAuth 2.0 (google)                                          | Minor | 1      |
 | User mgmt | Game statistics and match history (wins, temperatures, ELO) | Minor | 1      |
 | Gaming    | Complete web-based game (Last Sauna Standing)               | Major | 2      |
 | Gaming    | Remote players (online play, reconnection)                  | Major | 2      |
