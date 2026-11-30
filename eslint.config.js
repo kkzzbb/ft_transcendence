@@ -17,6 +17,13 @@ export default defineConfig([
     },
   },
   {
+    // NestJS modules are classes that exist only to carry a decorator.
+    files: ["apps/api/**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-extraneous-class": ["error", { allowWithDecorator: true }],
+    },
+  },
+  {
     files: ["apps/web/src/**/*.{ts,tsx}"],
     extends: [reactHooks.configs.flat.recommended],
   },

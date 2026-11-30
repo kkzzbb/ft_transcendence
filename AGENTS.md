@@ -16,7 +16,7 @@ first line and its headings.
 | ------------------------ | ------------------------------------------------------------------- |
 | `apps/game`              | Game server (Node 22, `ws`): engine, WebSocket, placeholder game    |
 | `apps/web`               | React + Vite + Tailwind CSS browser app                             |
-| `apps/api`               | Express API (TypeScript, Node 22 runs `.ts` directly)               |
+| `apps/api`               | NestJS API (Express adapter; SWC runs its `.ts` files)              |
 | `packages/api-schemas`   | Zod schemas shared by the API and the web app (the contract)        |
 | `packages/game-protocol` | Zod schemas for the game WebSocket, used by web app and game server |
 | `infra/nginx`            | nginx image: builds the web app, HTTPS, forwards `/api` and `/game` |
@@ -66,8 +66,11 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db   # Pos
   `"zod": "catalog:"`. Internal packages use `"workspace:*"`.
 - **TypeScript is strict** (`strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`,
   `erasableSyntaxOnly`). No `enum`, no `namespace`, no parameter properties. Import local files
-  with the `.ts` extension. Use `import type` for types.
+  with the `.ts` extension. Use `import type` for types. Exception: `apps/api` (NestJS) allows
+  decorators and parameter properties; see its section below.
 - **No build step for TypeScript.** `noEmit` everywhere; packages export their `.ts` source.
+  Node runs the game server's `.ts` directly; the API runs through SWC (`@swc-node/register`),
+  which compiles each file as it loads, so there is still no `dist/`.
 - **Every request/response shape** goes in `packages/api-schemas` as a Zod schema with an inferred
   type. The API parses what it sends; the web app parses what it receives.
 - **The browser talks only to its own origin**: `/api/...` for the API, `/game` for the game
@@ -86,6 +89,20 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db   # Pos
 - **Docker:** only nginx publishes a port. New services get a health check, run as a non-root
   user, and exit cleanly on `SIGTERM`. New HTTP routes or WebSocket paths need a matching
   `location` in `infra/nginx/nginx.conf` and a proxy entry in `apps/web/vite.config.ts`.
+
+### API (`apps/api`, NestJS)
+
+- One folder per feature (`src/health/`, later `src/users/`, `src/auth/`, ...) holding its
+  `*.module.ts`, `*.controller.ts` and `*.service.ts`. Register the module in `app.module.ts`.
+- Routes are served under the global prefix `/api`: `@Controller("users")` answers `/api/users`.
+- Controllers stay thin: they parse input with the Zod schema from `@sauna/api-schemas`, call a
+  service, and return what the service returns. Logic lives in services.
+- Inject services by class (`constructor(private readonly users: UsersService)`). Import an
+  injected class as a value, never with `import type`, or Nest cannot see it at runtime.
+- Outside dependencies (database, clock, ...) come from `main.ts` through `AppModule.forRoot(deps)`
+  and are injected with `@Inject(APP_DEPS)`. Never read `process.env` outside `main.ts`.
+- Test a service with `Test.createTestingModule` and fake deps; test routes through `createApp`
+  (see `src/app.test.ts`). Vitest uses SWC (`vitest.config.ts`) so decorators work in tests.
 
 ### Game server (`apps/game`)
 

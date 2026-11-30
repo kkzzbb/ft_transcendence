@@ -10,11 +10,15 @@ COPY apps/api/package.json apps/api/
 COPY packages/api-schemas/package.json packages/api-schemas/
 RUN pnpm install --frozen-lockfile --prod --filter "@sauna/api..."
 
+COPY tsconfig.base.json ./
 COPY packages/api-schemas/src packages/api-schemas/src
+COPY apps/api/tsconfig.json apps/api/
 COPY apps/api/src apps/api/src
 
 ENV NODE_ENV=production
 USER node
 WORKDIR /app/apps/api
 EXPOSE 3000
-CMD ["node", "src/main.ts"]
+# NestJS decorators are not erasable TypeScript, so SWC compiles each file as it loads (reading
+# tsconfig.json) instead of Node's built-in type stripping.
+CMD ["node", "--import", "@swc-node/register/esm-register", "src/main.ts"]

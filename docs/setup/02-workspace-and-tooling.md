@@ -25,7 +25,8 @@ The tooling every TypeScript package in the repository shares:
   the same one.
 - **Strict TypeScript.** `tsconfig.base.json` turns on `strict` and `noUncheckedIndexedAccess`.
   It also sets `noEmit`: TypeScript only checks types here, it never writes `.js` files (Vite
-  builds the web app, and Node runs the API's `.ts` files directly).
+  builds the web app, Node runs the game server's `.ts` files directly, and SWC compiles the
+  NestJS API in memory as it loads).
 - **ESLint** uses the type-aware `strictTypeChecked` rules from `typescript-eslint`, so it can
   catch things like a forgotten `await`.
 - **Prettier** formats everything it understands. `eslint-config-prettier` switches off the lint

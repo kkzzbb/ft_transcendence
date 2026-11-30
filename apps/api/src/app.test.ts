@@ -1,28 +1,47 @@
-import type { AddressInfo } from "node:net";
+import type { INestApplication } from "@nestjs/common";
 import { afterEach, describe, expect, it } from "vitest";
 import { healthResponseSchema } from "@sauna/api-schemas";
-import { createApp, type AppDeps } from "./app.ts";
+import { createApp } from "./app.ts";
+import type { AppDeps } from "./deps.ts";
 
-let close: (() => void) | undefined;
-afterEach(() => close?.());
+let app: INestApplication | undefined;
+afterEach(async () => {
+  await app?.close();
+  app = undefined;
+});
 
-async function getHealth(deps: AppDeps): Promise<unknown> {
-  const server = createApp(deps).listen(0);
-  close = () => server.close();
-  const { port } = server.address() as AddressInfo;
-  const res = await fetch(`http://127.0.0.1:${String(port)}/api/health`);
-  expect(res.status).toBe(200);
-  return res.json();
+async function get(deps: AppDeps, path: string): Promise<Response> {
+  app = await createApp(deps);
+  await app.listen(0, "127.0.0.1");
+  return fetch(`${await app.getUrl()}${path}`);
 }
+
+const dbUp: AppDeps = { isDatabaseUp: () => Promise.resolve(true) };
 
 describe("GET /api/health", () => {
   it("reports the database as up when it answers", async () => {
-    const body = await getHealth({ isDatabaseUp: () => Promise.resolve(true) });
-    expect(healthResponseSchema.parse(body)).toEqual({ status: "ok", db: "up" });
+    const res = await get(dbUp, "/api/health");
+    expect(res.status).toBe(200);
+    expect(healthResponseSchema.parse(await res.json())).toEqual({ status: "ok", db: "up" });
   });
 
   it("reports the database as down when the check fails", async () => {
-    const body = await getHealth({ isDatabaseUp: () => Promise.reject(new Error("no db")) });
-    expect(healthResponseSchema.parse(body)).toEqual({ status: "ok", db: "down" });
+    const res = await get(
+      { isDatabaseUp: () => Promise.reject(new Error("no db")) },
+      "/api/health",
+    );
+    expect(healthResponseSchema.parse(await res.json())).toEqual({ status: "ok", db: "down" });
+  });
+});
+
+describe("app setup", () => {
+  it("serves routes only under /api", async () => {
+    const res = await get(dbUp, "/health");
+    expect(res.status).toBe(404);
+  });
+
+  it("does not advertise Express", async () => {
+    const res = await get(dbUp, "/api/health");
+    expect(res.headers.get("x-powered-by")).toBeNull();
   });
 });

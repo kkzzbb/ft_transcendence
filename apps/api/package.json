@@ -3,20 +3,27 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --env-file-if-exists=../../.env --watch src/main.ts",
-    "start": "node src/main.ts",
+    "dev": "node --env-file-if-exists=../../.env --import @swc-node/register/esm-register --watch src/main.ts",
+    "start": "node --import @swc-node/register/esm-register src/main.ts",
     "typecheck": "tsc",
     "test": "vitest run"
   },
   "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/platform-express": "catalog:",
     "@sauna/api-schemas": "workspace:*",
-    "express": "catalog:",
-    "postgres": "catalog:"
+    "@swc-node/register": "catalog:",
+    "@swc/core": "catalog:",
+    "postgres": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:"
   },
   "devDependencies": {
-    "@types/express": "catalog:",
+    "@nestjs/testing": "catalog:",
     "@types/node": "catalog:",
     "typescript": "catalog:",
+    "unplugin-swc": "catalog:",
     "vitest": "catalog:"
   }
 }
