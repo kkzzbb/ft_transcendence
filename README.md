@@ -2,12 +2,27 @@ _This project has been created as part of the 42 curriculum by kkzzbb, <login2>,
 
 # ft_transcendence
 
-A multiplayer browser game, written in TypeScript end to end: web app, API and game server.
-The game itself is still being chosen; this repository currently holds the project setup.
+**Rapid Chess Arena**: online chess in the browser with short time controls, written in TypeScript
+end to end: web app, API and game server. The project setup is in place; the game is being built.
 
 ## Description
 
-_To be written once the game is chosen: goal, overview, key features._
+Rapid Chess Arena lets people play fast chess games (3 to 15 minutes) against each other over the
+internet or against a computer opponent. The server is authoritative: it checks every move and
+runs the clocks, so a player cannot cheat from the browser.
+
+Planned features, in order:
+
+- **Chess in the browser**: a full game with checkmate, stalemate, draws, resign and clocks
+  (Blitz `3+2`, `5+0`; Rapid `10+0`, `15+10`)
+- **Remote players**: real-time 1v1 games over WebSockets
+- **AI opponent**: our own Minimax engine with alpha-beta pruning, at three difficulty levels
+- **Accounts**: sign-up and login, OAuth, profiles with avatars
+- **Stats and match history**: wins, losses, draws and past games
+- Later: chat, tournaments, board and piece skins
+
+The full design is in
+[docs/game-proposal-rapid-chess-arena.md](docs/game-proposal-rapid-chess-arena.md).
 
 ## Instructions
 
