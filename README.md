@@ -31,7 +31,7 @@ Everyone uses the same tools and versions, so code that passes on your machine p
 
 | Tool       | Version                     | Why this version                            |
 | ---------- | --------------------------- | ------------------------------------------- |
-| Node       | 22 (`.nvmrc`)               | Runs the API's `.ts` files directly         |
+| Node       | 22 (`.nvmrc`)               | Runs the game server's `.ts` files directly |
 | pnpm       | 10.28.0                     | Pinned in `package.json` (`packageManager`) |
 | GitHub CLI | any recent (`gh`)           | Issues and pull requests from the terminal  |
 | Docker     | Desktop, WSL integration on | Runs the whole stack                        |
@@ -89,7 +89,7 @@ _Communication channels and meeting rhythm: to be written._
 | Part        | Technology                            |
 | ----------- | ------------------------------------- |
 | Web app     | TypeScript, React, Vite, Tailwind CSS |
-| API         | TypeScript, Node, Express             |
+| API         | TypeScript, Node, NestJS (Express)    |
 | Game server | TypeScript, Node, ws                  |
 | Database    | PostgreSQL                            |
 | Deployment  | Docker Compose, nginx with HTTPS      |

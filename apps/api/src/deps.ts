@@ -1,0 +1,8 @@
+/** Everything the API needs from the outside world. `main.ts` builds the real ones; tests pass fakes. */
+export interface AppDeps {
+  /** Resolves to true when the database answers. */
+  isDatabaseUp: () => Promise<boolean>;
+}
+
+/** Injection token for `AppDeps`. A Symbol, because an interface does not exist at runtime. */
+export const APP_DEPS = Symbol("AppDeps");

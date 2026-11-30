@@ -2,11 +2,21 @@ packages:
   - apps/*
   - packages/*
 
+# @swc/core's install script only checks its prebuilt binary, which pnpm already installs.
+ignoredBuiltDependencies:
+  - "@swc/core"
+
 # Every dependency version lives here, once. Packages refer to it with "catalog:".
 catalog:
   "@eslint/js": ^10.0.1
+  # The @nestjs/* packages must all have the same version; change them together.
+  "@nestjs/common": ~12.5.1
+  "@nestjs/core": ~12.5.1
+  "@nestjs/platform-express": ~12.5.1
+  "@nestjs/testing": ~12.5.1
+  "@swc-node/register": ^1.12.1
+  "@swc/core": ^1.16.21
   "@tailwindcss/vite": ^4.3.5
-  "@types/express": ^5.0.6
   "@types/node": ^22.19.0
   "@types/react": ^19.3.0
   "@types/react-dom": ^19.3.0
@@ -15,14 +25,16 @@ catalog:
   eslint: ^10.15.0
   eslint-config-prettier: ^10.1.8
   eslint-plugin-react-hooks: ^7.1.1
-  express: ^5.3.0
   postgres: ^4.1.1
   prettier: ^3.9.10
   react: ^19.3.1
   react-dom: ^19.3.1
+  reflect-metadata: ^0.2.2
+  rxjs: ^7.8.2
   tailwindcss: ^4.3.5
   typescript: ~6.0.3
   typescript-eslint: ^8.72.2
+  unplugin-swc: ^1.6.0
   vite: ^8.3.8
   vitest: ^5.1.0
   ws: ^8.22.1

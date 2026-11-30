@@ -1,7 +1,13 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    // NestJS needs decorators and the type metadata they emit (for dependency injection), and its
+    // style uses constructor parameter properties. None of that is erasable syntax, so the API
+    // runs through SWC instead of Node's type stripping.
+    "erasableSyntaxOnly": false,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
   },
-  "include": ["src"]
+  "include": ["src", "vitest.config.ts"]
 }

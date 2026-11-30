@@ -46,7 +46,7 @@ To keep gameplay exciting and ensure peer-evaluators never get stuck in a 45-min
 | :------------------ | :------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
 | **Reverse Proxy**   | **Nginx**                                    | Routes all traffic, terminates HTTPS (TLS/SSL), and handles WebSocket (`wss://`) upgrades.                                          |
 | **Frontend UI**     | **Vite + React (TypeScript) + Tailwind CSS** | Renders the responsive Chess.com-style UI, interactive 8x8 chessboard, clocks, profiles, leaderboards, and chat.                    |
-| **API Backend**     | **NestJS or Express (TypeScript)**           | Handles REST API routes, JWT & OAuth 2.0 authentication, avatar uploads, friend requests, and ELO/Leaderboard queries.              |
+| **API Backend**     | **NestJS (TypeScript)**                      | Handles REST API routes, JWT & OAuth 2.0 authentication, avatar uploads, friend requests, and ELO/Leaderboard queries.              |
 | **Game Server**     | **Node.js + Socket.io (TypeScript)**         | The authoritative real-time engine. Validates chess moves, manages server clocks, matchmaking queues, chat rooms, and 3vBot voting. |
 | **State & Pub/Sub** | **Redis**                                    | Stores live active game states (FEN + clocks) for instant reconnection and bridges events between `api-backend` and `game-server`.  |
 | **Database**        | **PostgreSQL + Prisma ORM**                  | Permanent storage for users, hashed passwords, friendships, private messages, match history (PGN), tournaments, and ELO ratings.    |
@@ -63,7 +63,7 @@ To keep gameplay exciting and ensure peer-evaluators never get stuck in a 45-min
          v                     v                       v
 +-----------------+   +-----------------+   +-------------------+
 |    frontend     |   |   api-backend   |   |    game-server    |
-| (React + Vite)  |   | (Express/NestJS)|   | (Node + Socket.io)|
+| (React + Vite)  |   |    (NestJS)     |   | (Node + Socket.io)|
 +-----------------+   +--------+--------+   +---------+---------+
                                |                      |
                                |       +--------------+
@@ -159,7 +159,7 @@ _(Minimum required to pass: **14 points**. This blueprint gives a comfortable 4â
 
 | Category      | Module                                                          | Type  |   Points   |
 | :------------ | :-------------------------------------------------------------- | :---: | :--------: |
-| **Web**       | Frameworks for Frontend & Backend (React + NestJS/Express)      | Major |   **2**    |
+| **Web**       | Frameworks for Frontend & Backend (React + NestJS)              | Major |   **2**    |
 | **Web**       | Real-Time Features using WebSockets (Socket.io)                 | Major |   **2**    |
 | **Web**       | Allow Users to Interact (Private Chat, Profiles, Friends)       | Major |   **2**    |
 | **Web**       | Use an ORM for the Database (Prisma)                            | Minor |   **1**    |

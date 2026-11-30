@@ -16,7 +16,7 @@ Then open <https://localhost:8443> and accept the self-signed certificate.
 | `compose.yaml`                    | The services, their health checks and how they start        |
 | `.env.example`                    | Every setting Compose reads; copy it to `.env`              |
 | `.dockerignore`                   | Keeps `node_modules`, build output and `.env` out of images |
-| `apps/api/Dockerfile`             | Node 22 running the API's `.ts` files                       |
+| `apps/api/Dockerfile`             | Node 22 running the NestJS API's `.ts` files through SWC    |
 | `apps/game/Dockerfile`            | Node 22 running the game server's `.ts` files               |
 | `infra/nginx/Dockerfile`          | Builds the web app, then serves it with nginx               |
 | `infra/nginx/nginx.conf`          | HTTPS, static files, and forwarding of `/api/` and `/game`  |
