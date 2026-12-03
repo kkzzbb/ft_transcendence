@@ -30,6 +30,8 @@ browser ──HTTPS/WSS :8443──▶ nginx ─┬─ /         static files (t
                                     └─ /game  ─▶ game:4000 (WebSocket)
 ```
 
+- **The project is named `chess`** (`name:` in `compose.yaml`), so images, containers and volumes
+  are called `chess-api`, `chess_db-data`, ... on every machine, whatever the clone's folder is.
 - **Only nginx is published** on the host. The API and the game server have no `ports:`; they are
   reachable only inside the Docker network, through nginx.
 - **Health checks everywhere.** nginx waits until `api` and `game` are healthy, and `--wait` makes
