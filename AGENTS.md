@@ -15,7 +15,8 @@ Keep three things apart, each in one place:
 - **Target**: the modules we aim for, in the README "Modules" section.
 - **Setup**: what is built and why, in `docs/setup/`. Describe only what exists.
 - **Proposal**: `docs/game-proposal-rapid-chess-arena.md`, the team's first proposal. A source of
-  ideas, not the plan; do not edit it to match the code or the target.
+  ideas, not the plan. Change it only when the team makes a decision about it (like NestJS for
+  the API), not to copy the code or the target into it.
 
 ## Layout
 
