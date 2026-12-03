@@ -28,7 +28,7 @@ yet.
   `constructor(private readonly health: HealthService)`.
 - **Global prefix.** `createApp` sets `/api`, so `@Controller("health")` answers `/api/health`,
   the path nginx and Vite forward.
-- **Shapes from `@sauna/api-schemas`.** The service builds its answer with
+- **Shapes from `@transcendence/api-schemas`.** The service builds its answer with
   `healthResponseSchema.parse(...)`, so the shape is checked on the way out.
 - **Clean shutdown.** `main.ts` closes the app and the database connection on `SIGTERM` and
   `SIGINT`, so Docker can stop the container cleanly.
@@ -36,11 +36,11 @@ yet.
 Run it and test it:
 
 ```bash
-pnpm --filter @sauna/api test
+pnpm --filter @transcendence/api test
 ```
 
 ```bash
-pnpm --filter @sauna/api dev
+pnpm --filter @transcendence/api dev
 ```
 
 ```bash

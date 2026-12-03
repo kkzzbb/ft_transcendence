@@ -1,6 +1,6 @@
 import type { INestApplication } from "@nestjs/common";
 import { afterEach, describe, expect, it } from "vitest";
-import { healthResponseSchema } from "@sauna/api-schemas";
+import { healthResponseSchema } from "@transcendence/api-schemas";
 import { createApp } from "./app.ts";
 import type { AppDeps } from "./deps.ts";
 

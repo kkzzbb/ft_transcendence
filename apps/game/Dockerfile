@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/game/package.json apps/game/
 COPY packages/game-protocol/package.json packages/game-protocol/
-RUN pnpm install --frozen-lockfile --prod --filter "@sauna/game..."
+RUN pnpm install --frozen-lockfile --prod --filter "@transcendence/game..."
 
 COPY packages/game-protocol/src packages/game-protocol/src
 COPY apps/game/src apps/game/src

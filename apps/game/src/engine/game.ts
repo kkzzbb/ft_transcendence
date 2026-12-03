@@ -10,8 +10,8 @@ export interface Game {
 
   /**
    * `input` is the client's `data` field, parsed from JSON but not validated: check every field
-   * (with a schema from `@sauna/game-protocol`). Return false to reject it; the client gets an
-   * error message.
+   * (with a schema from `@transcendence/game-protocol`). Return false to reject it; the client
+   * gets an error message.
    */
   onInput(player: PlayerId, input: unknown): boolean;
 

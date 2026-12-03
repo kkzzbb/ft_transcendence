@@ -8,7 +8,7 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 COPY packages/api-schemas/package.json packages/api-schemas/
-RUN pnpm install --frozen-lockfile --prod --filter "@sauna/api..."
+RUN pnpm install --frozen-lockfile --prod --filter "@transcendence/api..."
 
 COPY tsconfig.base.json ./
 COPY packages/api-schemas/src packages/api-schemas/src

@@ -42,9 +42,9 @@ pnpm test          # Vitest in every package
 pnpm format        # Prettier (format:check in CI)
 ```
 
-One package: `pnpm --filter @sauna/api test`. Dev servers: `pnpm --filter @sauna/api dev`
-(port 3000), `pnpm --filter @sauna/game dev` (port 4000), `pnpm --filter @sauna/web dev`
-(port 5173, proxies `/api` and `/game`).
+One package: `pnpm --filter @transcendence/api test`. Dev servers:
+`pnpm --filter @transcendence/api dev` (port 3000), `pnpm --filter @transcendence/game dev`
+(port 4000), `pnpm --filter @transcendence/web dev` (port 5173, proxies `/api` and `/game`).
 
 Before you say a change is done, make this pass:
 
@@ -96,8 +96,8 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db   # Pos
 - One folder per feature (`src/health/`, later `src/users/`, `src/auth/`, ...) holding its
   `*.module.ts`, `*.controller.ts` and `*.service.ts`. Register the module in `app.module.ts`.
 - Routes are served under the global prefix `/api`: `@Controller("users")` answers `/api/users`.
-- Controllers stay thin: they parse input with the Zod schema from `@sauna/api-schemas`, call a
-  service, and return what the service returns. Logic lives in services.
+- Controllers stay thin: they parse input with the Zod schema from `@transcendence/api-schemas`,
+  call a service, and return what the service returns. Logic lives in services.
 - Inject services by class (`constructor(private readonly users: UsersService)`). Import an
   injected class as a value, never with `import type`, or Nest cannot see it at runtime.
 - Outside dependencies (database, clock, ...) come from `main.ts` through `AppModule.forRoot(deps)`
@@ -112,7 +112,7 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db   # Pos
 - Games advance only in `update(dt)` with the fixed `dt`. No `Date.now()`, timers or randomness
   without a seed inside game code, so tests are deterministic.
 - Validate every field of client input in `Game.onInput` with a schema from
-  `@sauna/game-protocol` and return `false` on anything odd.
+  `@transcendence/game-protocol` and return `false` on anything odd.
 - Everything outside `src/net` and `main.ts` must be unit-testable without sockets.
 - The wire protocol is documented in `packages/game-protocol` and `docs/setup/05-game-server.md`.
 

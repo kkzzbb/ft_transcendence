@@ -81,15 +81,15 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db
 ```
 
 ```bash
-pnpm --filter @sauna/api dev
+pnpm --filter @transcendence/api dev
 ```
 
 ```bash
-pnpm --filter @sauna/game dev
+pnpm --filter @transcendence/game dev
 ```
 
 ```bash
-pnpm --filter @sauna/web dev
+pnpm --filter @transcendence/web dev
 ```
 
 Then open <http://localhost:5173>.

@@ -29,13 +29,13 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db
 ```
 
 ```bash
-pnpm --filter @sauna/api dev
+pnpm --filter @transcendence/api dev
 ```
 
 Open a SQL prompt:
 
 ```bash
-docker compose exec db psql -U sauna sauna
+docker compose exec db psql -U transcendence transcendence
 ```
 
 The tables come later, together with the features that need them (users first). The schema will

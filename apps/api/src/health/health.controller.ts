@@ -1,5 +1,5 @@
 import { Controller, Get } from "@nestjs/common";
-import type { HealthResponse } from "@sauna/api-schemas";
+import type { HealthResponse } from "@transcendence/api-schemas";
 import { HealthService } from "./health.service.ts";
 
 @Controller("health")

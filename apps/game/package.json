@@ -1,5 +1,5 @@
 {
-  "name": "@sauna/game",
+  "name": "@transcendence/game",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@sauna/game-protocol": "workspace:*",
+    "@transcendence/game-protocol": "workspace:*",
     "ws": "catalog:"
   },
   "devDependencies": {

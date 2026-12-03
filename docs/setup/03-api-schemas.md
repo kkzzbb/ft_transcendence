@@ -20,11 +20,11 @@ between the web app and the API. Right now it has a single schema, for `GET /api
 
 - The package exports its TypeScript source directly (`"exports": "./src/index.ts"`). There is no
   build step: the API and the web app import the `.ts` file.
-- Other packages depend on it with `"@sauna/api-schemas": "workspace:*"`.
+- Other packages depend on it with `"@transcendence/api-schemas": "workspace:*"`.
 - Tests sit next to the code as `*.test.ts` and run with [Vitest](https://vitest.dev):
 
   ```bash
-  pnpm --filter @sauna/api-schemas test
+  pnpm --filter @transcendence/api-schemas test
   ```
 
 ## Why

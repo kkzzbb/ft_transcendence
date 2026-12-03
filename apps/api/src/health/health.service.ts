@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { healthResponseSchema, type HealthResponse } from "@sauna/api-schemas";
+import { healthResponseSchema, type HealthResponse } from "@transcendence/api-schemas";
 import { APP_DEPS, type AppDeps } from "../deps.ts";
 
 @Injectable()

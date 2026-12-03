@@ -9,11 +9,11 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/web/package.json apps/web/
 COPY packages/api-schemas/package.json packages/api-schemas/
 COPY packages/game-protocol/package.json packages/game-protocol/
-RUN pnpm install --frozen-lockfile --filter "@sauna/web..."
+RUN pnpm install --frozen-lockfile --filter "@transcendence/web..."
 COPY packages/api-schemas/src packages/api-schemas/src
 COPY packages/game-protocol/src packages/game-protocol/src
 COPY apps/web apps/web
-RUN pnpm --filter @sauna/web build
+RUN pnpm --filter @transcendence/web build
 
 # Stage 2: nginx serves the files and forwards /api and /game.
 FROM nginx:1.30-alpine
