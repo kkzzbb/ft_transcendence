@@ -2,7 +2,7 @@
 
 ## What
 
-`apps/api`: a [NestJS](https://docs.nestjs.com) server on port 3000, using Nest's Express adapter.
+`apps/api`: a [NestJS](https://docs.nestjs.com) server on port 3000.
 It has one endpoint, `GET /api/health`, which reports whether the database answers. Nothing else
 yet.
 
@@ -76,8 +76,10 @@ reports it as an error.
   matches and tournaments. Nest gives every feature the same shape (module, controller, service),
   so teammates find code in the same places. Its dependency injection is our "dependencies as
   arguments" rule built in, and `@nestjs/passport` and `@nestjs/jwt` provide guards for login and
-  OAuth (42, GitHub, Google). The Express adapter keeps the Express ecosystem (middleware, Multer
-  for avatar uploads).
+  OAuth (42, GitHub, Google).
+- **Express only underneath.** We write NestJS code only. Nest needs an HTTP layer to run on, and
+  we use its default, Express (`@nestjs/platform-express`), so Express middleware such as Multer
+  for avatar uploads still works inside Nest.
 - **Nest 12 is ESM**, like the rest of the repository (`"type": "module"`), so imports work the
   same way as in the other packages.
 - **SWC instead of a build step.** Compiling in memory keeps the same workflow as the game server

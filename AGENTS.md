@@ -17,7 +17,7 @@ keep its first line and its headings.
 | ------------------------ | ------------------------------------------------------------------- |
 | `apps/game`              | Game server (Node 22, `ws`): engine, WebSocket, placeholder game    |
 | `apps/web`               | React + Vite + Tailwind CSS browser app                             |
-| `apps/api`               | NestJS API (Express adapter; SWC runs its `.ts` files)              |
+| `apps/api`               | NestJS API (SWC runs its `.ts` files)                               |
 | `packages/api-schemas`   | Zod schemas shared by the API and the web app (the contract)        |
 | `packages/game-protocol` | Zod schemas for the game WebSocket, used by web app and game server |
 | `infra/nginx`            | nginx image: builds the web app, HTTPS, forwards `/api` and `/game` |
