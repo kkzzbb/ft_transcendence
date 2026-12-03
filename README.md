@@ -105,7 +105,7 @@ _Communication channels and meeting rhythm: to be written._
 | Part        | Technology                            |
 | ----------- | ------------------------------------- |
 | Web app     | TypeScript, React, Vite, Tailwind CSS |
-| API         | TypeScript, Node, NestJS (Express)    |
+| API         | TypeScript, Node, NestJS              |
 | Game server | TypeScript, Node, ws                  |
 | Database    | PostgreSQL                            |
 | Deployment  | Docker Compose, nginx with HTTPS      |
