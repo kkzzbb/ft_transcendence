@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { directionFromKeys, isGameKey } from "./input.ts";
 import { useGame } from "./useGame.ts";
 
-/** Draws the Sandbox placeholder game and sends the arrow keys / WASD to the server. */
+/** Draws the Sandbox placeholder (until chess) and sends the arrow keys / WASD to the server. */
 export function GameView() {
   const { connection, player, state, sendInput } = useGame();
   const canvasRef = useRef<HTMLCanvasElement>(null);

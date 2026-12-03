@@ -3,9 +3,9 @@
 ## What
 
 `apps/game`: the authoritative game server, in TypeScript on Node 22. Browsers connect to it over
-WebSocket, send their input, and receive the game state many times per second. The real game
-isn't chosen yet, so it runs a placeholder called **Sandbox**: every player is a dot that moves
-around an arena.
+WebSocket, send their input, and receive the game state many times per second. The game is
+chess ([proposal](../game-proposal-rapid-chess-arena.md)); until it is written, the server runs a
+placeholder called **Sandbox**: every player is a dot that moves around an arena.
 
 | Path                      | Purpose                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@ around an arena.
 | `src/engine/fixedStep.ts` | Turns real time into fixed-size simulation steps                             |
 | `src/engine/ticker.ts`    | One turn of the game loop: step, then broadcast                              |
 | `src/engine/room.ts`      | Runs one `Game`, speaks the protocol, sends through an `Outbox`              |
-| `src/games/sandbox.ts`    | The placeholder game                                                         |
+| `src/games/sandbox.ts`    | The placeholder game, until chess replaces it                                |
 | `src/net/wsServer.ts`     | WebSocket server ([ws](https://github.com/websockets/ws)); the real `Outbox` |
 | `src/config.ts`           | Reads `GAME_PORT` (default 4000) and `GAME_TICK_RATE` (default 30)           |
 | `src/main.ts`             | The only file that reads the environment; wires everything up                |
@@ -47,7 +47,7 @@ What goes in `data` and `state` is up to each game. For Sandbox, `data` is a dir
 `{"x":1,"y":0}` (`sandboxInputSchema`) and `state` is
 `{"width":800,"height":600,"players":[{"id":1,"x":400,"y":300}]}` (`sandboxStateSchema`).
 
-**Adding the real game** means adding its input and state schemas to `packages/game-protocol`,
+**Adding chess** means adding its input and state schemas to `packages/game-protocol`,
 writing one class that implements `Game` (`onJoin`, `onLeave`, `onInput`, `update`, `snapshot`)
 and creating it in `main.ts` instead of `Sandbox`. The engine, the network and the loop stay the
 same.
@@ -72,15 +72,17 @@ pnpm --filter @sauna/game dev
 - **Shared schemas.** The server validates client messages with the same Zod schemas the browser
   uses to build them, so the protocol cannot drift between two hand-written copies.
 - **Fast enough.** The game state is small and the tick rate is 30 per second; Node handles that
-  easily. If the real game ever needs more, the `Game` interface is the only thing to optimise.
+  easily. Chess is turn-based and needs far less: the loop only has to run the clocks and notice
+  when one reaches zero. The CPU-heavy part, the AI search, should run outside this loop so it
+  never delays other games.
 - **The server is authoritative.** Clients send only what the player pressed; the server decides
-  what happens. A modified client cannot teleport or give itself points.
+  what happens. A modified client cannot make an illegal move or stop its own clock.
 - **Fixed time step.** Every update uses the same `dt`, so the game behaves the same on a fast
   laptop and a slow VM, and a test that runs ten steps always gets the same result. If the server
   stalls, it runs at most five steps to catch up and drops the rest instead of freezing.
 - **The engine doesn't know the game, and the game doesn't know the network or the clock.**
   `Room` talks to an `Outbox` interface and the ticker takes a `now()` function, so tests check
-  the protocol and the loop with fakes. Swapping Sandbox for the real game touches one line of
+  the protocol and the loop with fakes. Swapping Sandbox for chess touches one line of
   `main.ts`.
 - **Never trust input.** `Room` rejects messages over 4 KB and anything that is not a valid client
   message; each `Game` checks every field of `data` with a schema (Sandbox rejects infinity and

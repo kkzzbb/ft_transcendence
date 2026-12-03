@@ -15,7 +15,7 @@ interface Dot {
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 /**
- * A placeholder game until the real one is chosen: every player is a dot that moves in the
+ * A placeholder game until chess replaces it: every player is a dot that moves in the
  * direction it last sent, inside a fixed arena. It exercises the whole pipeline (join, input,
  * fixed-step update, snapshot) and nothing more.
  *
