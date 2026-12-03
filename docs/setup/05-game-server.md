@@ -55,11 +55,11 @@ same.
 Test and run:
 
 ```bash
-pnpm --filter @sauna/game test
+pnpm --filter @transcendence/game test
 ```
 
 ```bash
-pnpm --filter @sauna/game dev
+pnpm --filter @transcendence/game dev
 ```
 
 `dev` restarts the server when a file changes.

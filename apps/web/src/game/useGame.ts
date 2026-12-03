@@ -5,7 +5,7 @@ import {
   sandboxStateSchema,
   type SandboxInput,
   type SandboxState,
-} from "@sauna/game-protocol";
+} from "@transcendence/game-protocol";
 import { gameUrl } from "./gameUrl.ts";
 
 export type Connection = "connecting" | "open" | "closed";

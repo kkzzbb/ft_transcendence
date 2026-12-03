@@ -1,5 +1,5 @@
 {
-  "name": "@sauna/web",
+  "name": "@transcendence/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,8 +10,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@sauna/api-schemas": "workspace:*",
-    "@sauna/game-protocol": "workspace:*",
+    "@transcendence/api-schemas": "workspace:*",
+    "@transcendence/game-protocol": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

@@ -1,5 +1,5 @@
 # Development only: publishes Postgres on this machine (localhost only) so the API can run
-# outside Docker with `pnpm --filter @sauna/api dev`.
+# outside Docker with `pnpm --filter @transcendence/api dev`.
 #   docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db
 services:
   db:

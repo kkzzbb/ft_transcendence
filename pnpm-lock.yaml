@@ -134,15 +134,15 @@ importers:
       '@nestjs/platform-express':
         specifier: 'catalog:'
         version: 12.5.1(@nestjs/common@12.5.1(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.5.1)(rxjs@7.8.2)
-      '@sauna/api-schemas':
-        specifier: workspace:*
-        version: link:../../packages/api-schemas
       '@swc-node/register':
         specifier: 'catalog:'
         version: 1.12.1(@swc/core@1.16.22)(@swc/types@0.1.28)(typescript@6.0.3)
       '@swc/core':
         specifier: 'catalog:'
         version: 1.16.22
+      '@transcendence/api-schemas':
+        specifier: workspace:*
+        version: link:../../packages/api-schemas
       postgres:
         specifier: 'catalog:'
         version: 4.1.1
@@ -171,7 +171,7 @@ importers:
 
   apps/game:
     dependencies:
-      '@sauna/game-protocol':
+      '@transcendence/game-protocol':
         specifier: workspace:*
         version: link:../../packages/game-protocol
       ws:
@@ -193,10 +193,10 @@ importers:
 
   apps/web:
     dependencies:
-      '@sauna/api-schemas':
+      '@transcendence/api-schemas':
         specifier: workspace:*
         version: link:../../packages/api-schemas
-      '@sauna/game-protocol':
+      '@transcendence/game-protocol':
         specifier: workspace:*
         version: link:../../packages/game-protocol
       react:

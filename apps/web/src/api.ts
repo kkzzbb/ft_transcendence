@@ -1,4 +1,4 @@
-import { healthResponseSchema, type HealthResponse } from "@sauna/api-schemas";
+import { healthResponseSchema, type HealthResponse } from "@transcendence/api-schemas";
 
 /** GET /api/health, checked against the shared schema. Throws if the API is unreachable. */
 export async function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {

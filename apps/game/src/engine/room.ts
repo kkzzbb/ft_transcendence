@@ -3,7 +3,7 @@ import {
   maxClientMessageBytes,
   parseClientMessage,
   type ServerMessage,
-} from "@sauna/game-protocol";
+} from "@transcendence/game-protocol";
 import type { Game, PlayerId } from "./game.ts";
 
 /** Where the room sends its messages. The WebSocket server implements it; tests use a fake. */
@@ -21,7 +21,7 @@ export interface RoomEvents {
 
 /**
  * Runs one Game for a group of players and speaks the wire protocol defined in
- * `@sauna/game-protocol`.
+ * `@transcendence/game-protocol`.
  */
 export class Room implements RoomEvents {
   readonly #game: Game;

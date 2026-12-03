@@ -1,4 +1,4 @@
-import type { SandboxInput } from "@sauna/game-protocol";
+import type { SandboxInput } from "@transcendence/game-protocol";
 
 const directions: Record<string, [number, number]> = {
   ArrowUp: [0, -1],

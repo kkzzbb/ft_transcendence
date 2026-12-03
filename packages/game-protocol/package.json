@@ -1,5 +1,5 @@
 {
-  "name": "@sauna/game-protocol",
+  "name": "@transcendence/game-protocol",
   "private": true,
   "type": "module",
   "exports": "./src/index.ts",

@@ -14,7 +14,7 @@ arrow keys.
 | File                    | Purpose                                                      |
 | ----------------------- | ------------------------------------------------------------ |
 | `vite.config.ts`        | Plugins, plus the dev proxy for `/api` and `/game`           |
-| `src/api.ts`            | `fetchHealth()`, checked with `@sauna/api-schemas`           |
+| `src/api.ts`            | `fetchHealth()`, checked with `@transcendence/api-schemas`   |
 | `src/HealthBadge.tsx`   | The health badge                                             |
 | `src/game/useGame.ts`   | Opens the WebSocket, parses every message, exposes the state |
 | `src/game/GameView.tsx` | Keyboard input and canvas drawing                            |
@@ -40,15 +40,15 @@ arrow keys.
 Run everything for development, each in its own terminal:
 
 ```bash
-pnpm --filter @sauna/api dev
+pnpm --filter @transcendence/api dev
 ```
 
 ```bash
-pnpm --filter @sauna/game dev
+pnpm --filter @transcendence/game dev
 ```
 
 ```bash
-pnpm --filter @sauna/web dev
+pnpm --filter @transcendence/web dev
 ```
 
 Then open <http://localhost:5173>. Open a second tab to see two players.
@@ -56,7 +56,7 @@ Then open <http://localhost:5173>. Open a second tab to see two players.
 Production build (what Docker serves):
 
 ```bash
-pnpm --filter @sauna/web build
+pnpm --filter @transcendence/web build
 ```
 
 ## Why

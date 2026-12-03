@@ -1,4 +1,4 @@
-import { sandboxInputSchema, type SandboxState } from "@sauna/game-protocol";
+import { sandboxInputSchema, type SandboxState } from "@transcendence/game-protocol";
 import type { Game, PlayerId } from "../engine/game.ts";
 
 export const sandboxWidth = 800;
@@ -19,7 +19,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
  * direction it last sent, inside a fixed arena. It exercises the whole pipeline (join, input,
  * fixed-step update, snapshot) and nothing more.
  *
- * Input and state are `SandboxInput` and `SandboxState` from `@sauna/game-protocol`.
+ * Input and state are `SandboxInput` and `SandboxState` from `@transcendence/game-protocol`.
  */
 export class Sandbox implements Game {
   readonly #dots = new Map<PlayerId, Dot>();
