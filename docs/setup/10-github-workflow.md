@@ -3,7 +3,7 @@
 ## What
 
 From this step on, every change goes through a GitHub issue and a pull request. Nobody pushes to
-`main` directly.
+`main` directly. Each of us works on a personal branch: `jin`, `jussi` or `wassem`.
 
 | File                                | Purpose                                               |
 | ----------------------------------- | ----------------------------------------------------- |
@@ -24,10 +24,17 @@ From this step on, every change goes through a GitHub issue and a pull request. 
    gh issue edit 12 --add-assignee @me
    ```
 
-2. **Make a branch** from an up-to-date `main`, named after the issue:
+2. **Switch to your branch** and bring it up to date with `main`. If it has no unmerged work
+   (your last pull request was merged, or you haven't started), reset it:
 
    ```bash
-   git switch main && git pull && git switch -c 12-login-page
+   git switch jin && git fetch && git reset --hard origin/main && git push --force-with-lease
+   ```
+
+   If you are in the middle of work, merge `main` into it instead:
+
+   ```bash
+   git fetch && git merge origin/main
    ```
 
 3. **Commit and push** as often as you like. Run the checks first:
@@ -48,11 +55,18 @@ From this step on, every change goes through a GitHub issue and a pull request. 
 
 5. **Review.** CI must be green and one teammate approves. Push more commits to the same branch to
    answer comments.
-6. **Merge** with "Squash and merge", which also deletes the branch and closes the issue:
+6. **Merge** with "Squash and merge", which closes the issue. Keep the branch:
 
    ```bash
-   gh pr merge --squash --delete-branch
+   gh pr merge --squash
    ```
+
+7. **Reset your branch to `main`** right after the merge (the command in step 2). The squash put
+   your changes on `main` as one new commit; your branch still has the original commits, and they
+   would show up again in your next pull request.
+
+A branch has one open pull request at a time. While yours waits for review, you can start the
+next issue on a short extra branch from `main` (`jin-27`) and delete it after its merge.
 
 The README's "Project Management" section summarises this for evaluators.
 
@@ -65,6 +79,8 @@ The README's "Project Management" section summarises this for evaluators.
   machine before it reaches everyone else.
 - **Reviews spread knowledge.** Every part of the code has been read by at least two people, so
   nobody is the only one who understands it.
+- **One branch per person** is easy to follow in a team of three: you always know where your
+  work is and where a teammate's is. The cost is keeping it up to date with `main` (step 2 and 7).
 - **`Closes #12` keeps the board honest.** The issue closes by itself when the work is merged.
 - **Squash merges keep `main` readable**: one commit per pull request, with the pull request's
   title as the subject.

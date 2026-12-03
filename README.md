@@ -92,7 +92,7 @@ rules and code conventions are in [AGENTS.md](AGENTS.md);
 All work is tracked on GitHub:
 
 - **Issues** describe each piece of work (task or bug template) and who is assigned to it.
-- **One branch per issue** (`12-login-page`), never a direct push to `main`.
+- **One branch per person** (`jin`, `jussi`, `wassem`), never a direct push to `main`.
 - **Pull requests** link their issue (`Closes #12`), must pass CI and get one teammate's approval,
   and are squash-merged so `main` has one commit per change.
 

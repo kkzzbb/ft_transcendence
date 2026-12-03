@@ -142,15 +142,20 @@ All work goes through GitHub (`gh` CLI). Details: `docs/setup/10-github-workflow
 
 1. **Issue first.** Find the issue for the work (`gh issue list`) or create one with
    `gh issue create` using a template in `.github/ISSUE_TEMPLATE/`: why, what, done when.
-2. **Branch from an up-to-date `main`**, named `<issue-number>-<short-name>`, e.g.
-   `12-login-page`. Never commit directly to `main`.
+2. **Work on your personal branch**: `jin`, `jussi` or `wassem`, one per teammate. Bring it up
+   to date with `main` before you start. Never commit directly to `main`.
 3. **Pull request** with `gh pr create`, filling in `.github/pull_request_template.md`. The body
    says `Closes #<issue>` so merging closes the issue. One issue per pull request; keep it small.
 4. **CI must be green** and a teammate must approve before merging. Merge with "Squash and merge"
-   so `main` has one commit per pull request, then delete the branch.
+   so `main` has one commit per pull request. Keep the branch; never delete a personal branch.
+5. **After the merge, reset the branch to `main`** (`git reset --hard origin/main`, then
+   `git push --force-with-lease`). The squash made new commits on `main`, so the branch's own
+   commits would otherwise show up again in the next pull request.
 
-As an agent: create the issue and the pull request when you are asked to do work, but never
-merge a pull request, approve one, or push to `main` unless explicitly told to.
+As an agent: work on the personal branch of the person you are working for; if you can't tell
+whose it is, ask. Create the issue and the pull request when you are asked to do work, but never
+merge a pull request, approve one, or push to `main` unless explicitly told to. Never reset or
+force-push a branch, or touch another person's branch, unless that person asks.
 
 ## Git
 
