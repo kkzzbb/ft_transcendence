@@ -1,6 +1,10 @@
 # docker compose up --build --detach --wait
 # Only nginx is published on the host; every other service is reachable only inside Docker.
 
+# The project name prefixes images, containers, the network and volumes (chess-api, chess_db-data).
+# Set here so it doesn't depend on the folder the repository is cloned into.
+name: chess
+
 services:
   nginx:
     build:
