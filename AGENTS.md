@@ -6,10 +6,16 @@ this file; edit this one, not them.
 ## Project
 
 This is our 42 school project, ft_transcendence: a multiplayer browser game, written in TypeScript
-end to end (web app, API, game server). The game is chess, with
-`docs/game-proposal-rapid-chess-arena.md` as the reference. The code is still setup and plumbing;
+end to end (web app, API, game server). The game is chess. The code is still setup and plumbing;
 the placeholder game will be replaced. The README follows a structure the 42 subject requires;
 keep its first line and its headings.
+
+Keep three things apart, each in one place:
+
+- **Target**: the modules we aim for, in the README "Modules" section.
+- **Setup**: what is built and why, in `docs/setup/`. Describe only what exists.
+- **Proposal**: `docs/game-proposal-rapid-chess-arena.md`, the team's first proposal. A source of
+  ideas, not the plan; do not edit it to match the code or the target.
 
 ## Layout
 

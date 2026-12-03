@@ -4,8 +4,8 @@
 
 `apps/game`: the authoritative game server, in TypeScript on Node 22. Browsers connect to it over
 WebSocket, send their input, and receive the game state many times per second. The game is
-chess ([proposal](../game-proposal-rapid-chess-arena.md)); until it is written, the server runs a
-placeholder called **Sandbox**: every player is a dot that moves around an arena.
+chess; until it is written, the server runs a placeholder called **Sandbox**: every player is a
+dot that moves around an arena.
 
 | Path                      | Purpose                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------- |
@@ -72,9 +72,7 @@ pnpm --filter @sauna/game dev
 - **Shared schemas.** The server validates client messages with the same Zod schemas the browser
   uses to build them, so the protocol cannot drift between two hand-written copies.
 - **Fast enough.** The game state is small and the tick rate is 30 per second; Node handles that
-  easily. Chess is turn-based and needs far less: the loop only has to run the clocks and notice
-  when one reaches zero. The CPU-heavy part, the AI search, should run outside this loop so it
-  never delays other games.
+  easily. If the game ever needs more, the `Game` interface is the only thing to optimise.
 - **The server is authoritative.** Clients send only what the player pressed; the server decides
   what happens. A modified client cannot make an illegal move or stop its own clock.
 - **Fixed time step.** Every update uses the same `dt`, so the game behaves the same on a fast

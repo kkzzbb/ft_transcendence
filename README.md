@@ -21,8 +21,9 @@ Planned features, in order:
 - **Stats and match history**: wins, losses, draws and past games
 - Later: chat, tournaments, board and piece skins
 
-The full design is in
-[docs/game-proposal-rapid-chess-arena.md](docs/game-proposal-rapid-chess-arena.md).
+The modules we aim for are under [Modules](#modules). The team's first proposal,
+[docs/game-proposal-rapid-chess-arena.md](docs/game-proposal-rapid-chess-arena.md), has more ideas
+than we plan to build; it is a source of ideas, not the plan.
 
 ## Instructions
 
@@ -119,7 +120,26 @@ _To be written._
 
 ## Modules
 
-_Chosen modules, points, justification, who worked on each._
+**Target.** First the 14 points the subject requires, then extra points for a safety margin.
+
+| Module                                          | Type  | Points | Goal    |
+| ----------------------------------------------- | ----- | -----: | ------- |
+| Web: frameworks for frontend and backend        | Major |      2 | Minimum |
+| Web: real-time features with WebSockets         | Major |      2 | Minimum |
+| Gaming: a complete web-based game (chess)       | Major |      2 | Minimum |
+| Gaming: remote players                          | Major |      2 | Minimum |
+| AI: AI opponent                                 | Major |      2 | Minimum |
+| User management: profiles, avatars              | Major |      2 | Minimum |
+| User management: OAuth login                    | Minor |      1 | Minimum |
+| User management: game statistics, match history | Minor |      1 | Minimum |
+| Web: an ORM for the database                    | Minor |      1 | Extra   |
+| Web: chat                                       | Minor |      1 | Extra   |
+| Gaming: tournament system                       | Minor |      1 | Extra   |
+| Gaming: game customization (board, piece skins) | Minor |      1 | Extra   |
+
+Minimum: 14 points. With every extra: 18.
+
+_For each module, once it is done: justification and who worked on it._
 
 ## Individual Contributions
 
