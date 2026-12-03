@@ -2,11 +2,6 @@
 
 A fast-paced, **Chess.com-inspired** real-time multiplayer platform built for rapid games (3â€“15 minutes), social play, ELO matchmaking, multi-difficulty AI bots, and a signature **"3 vs. Bot: Battle for Humanity"** co-op tournament mode.
 
-> This is the design we are aiming for, not a description of the code. What is built today, and
-> the stack we actually use, are in the [README](../README.md) and [docs/setup/](setup/00-overview.md).
-> The game server uses plain WebSockets ([`ws`](https://github.com/websockets/ws)) on the `/game`
-> path, not Socket.io. Redis and Prisma below are ideas, not decisions yet.
-
 ---
 
 ## 1. Core Features & Gameplay Vision
@@ -52,7 +47,7 @@ To keep gameplay exciting and ensure peer-evaluators never get stuck in a 45-min
 | **Reverse Proxy**   | **Nginx**                                    | Routes all traffic, terminates HTTPS (TLS/SSL), and handles WebSocket (`wss://`) upgrades.                                          |
 | **Frontend UI**     | **Vite + React (TypeScript) + Tailwind CSS** | Renders the responsive Chess.com-style UI, interactive 8x8 chessboard, clocks, profiles, leaderboards, and chat.                    |
 | **API Backend**     | **NestJS (TypeScript)**                      | Handles REST API routes, JWT & OAuth 2.0 authentication, avatar uploads, friend requests, and ELO/Leaderboard queries.              |
-| **Game Server**     | **Node.js + `ws` (TypeScript)**              | The authoritative real-time engine. Validates chess moves, manages server clocks, matchmaking queues, chat rooms, and 3vBot voting. |
+| **Game Server**     | **Node.js + Socket.io (TypeScript)**         | The authoritative real-time engine. Validates chess moves, manages server clocks, matchmaking queues, chat rooms, and 3vBot voting. |
 | **State & Pub/Sub** | **Redis**                                    | Stores live active game states (FEN + clocks) for instant reconnection and bridges events between `api-backend` and `game-server`.  |
 | **Database**        | **PostgreSQL + Prisma ORM**                  | Permanent storage for users, hashed passwords, friendships, private messages, match history (PGN), tournaments, and ELO ratings.    |
 | **AI Service**      | **C++ or Node.js Worker (TypeScript)**       | Isolated CPU-heavy container running our custom Minimax + Alpha-Beta engine so deep bot calculations never freeze live WebSockets.  |
@@ -64,11 +59,11 @@ To keep gameplay exciting and ensure peer-evaluators never get stuck in a 45-min
 +---------------------------------------------------------------+
 |                       gateway (Nginx)                         |
 +--------+---------------------+--------------------------------+
-         | /                   | /api/                 | /game
+         | /                   | /api/                 | /ws/
          v                     v                       v
 +-----------------+   +-----------------+   +-------------------+
 |    frontend     |   |   api-backend   |   |    game-server    |
-| (React + Vite)  |   |    (NestJS)     |   |    (Node + ws)    |
+| (React + Vite)  |   |    (NestJS)     |   | (Node + Socket.io)|
 +-----------------+   +--------+--------+   +---------+---------+
                                |                      |
                                |       +--------------+
@@ -93,7 +88,7 @@ To keep gameplay exciting and ensure peer-evaluators never get stuck in a 45-min
 ### `gateway` (Nginx)
 
 - **Role:** The traffic cop & security boundary.
-- **Action:** Routes `https://localhost/` to `frontend`, `https://localhost/api/*` to `api-backend`, and upgrades `wss://localhost/game` connections to `game-server`.
+- **Action:** Routes `https://localhost/` to `frontend`, `https://localhost/api/*` to `api-backend`, and upgrades `wss://localhost/ws/*` connections to `game-server`.
 - **Rule:** All external traffic enters strictly over HTTPS/WSS. No internal container ports are exposed directly to the public internet.
 
 ### `frontend` (The Client)
@@ -105,7 +100,7 @@ To keep gameplay exciting and ensure peer-evaluators never get stuck in a 45-min
 ### `game-server` (The "Truth" State Setter)
 
 - **Role:** The Authoritative Chess & Real-Time Engine.
-- **Action:** Manages matchmaking queues, game rooms, spectator rooms, private chat rooms, and 3vBot voting timers.
+- **Action:** Manages matchmaking queues, Socket.io game rooms, spectator rooms, private chat rooms, and 3vBot voting timers.
 - **Rule:** Maintains a lightweight `100ms` clock-check interval for active matches (instead of a heavy 60fps physics loop). Whenever a move arrives:
   1. Validates turn ownership and legal chess rules.
   2. Deducts elapsed time from the active player's clock and adds any increment (e.g., +2 seconds).
@@ -165,7 +160,7 @@ _(Minimum required to pass: **14 points**. This blueprint gives a comfortable 4â
 | Category      | Module                                                          | Type  |   Points   |
 | :------------ | :-------------------------------------------------------------- | :---: | :--------: |
 | **Web**       | Frameworks for Frontend & Backend (React + NestJS)              | Major |   **2**    |
-| **Web**       | Real-Time Features using WebSockets (`ws`)                      | Major |   **2**    |
+| **Web**       | Real-Time Features using WebSockets (Socket.io)                 | Major |   **2**    |
 | **Web**       | Allow Users to Interact (Private Chat, Profiles, Friends)       | Major |   **2**    |
 | **Web**       | Use an ORM for the Database (Prisma)                            | Minor |   **1**    |
 | **User Mgmt** | Standard User Management (Avatars, Profile Edit, Online Status) | Major |   **2**    |
