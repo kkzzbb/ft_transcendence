@@ -8,7 +8,8 @@
 | `packages/game-protocol` | Zod schemas for the game server's WebSocket messages |
 
 The page shows a badge with the API and database health, and draws the Sandbox placeholder game
-from step 5: your dot is green, you move it with WASD or the arrow keys.
+from step 5 (until the chessboard replaces it): your dot is green, you move it with WASD or the
+arrow keys.
 
 | File                    | Purpose                                                      |
 | ----------------------- | ------------------------------------------------------------ |
@@ -70,5 +71,5 @@ pnpm --filter @sauna/web build
 - **One origin** means no CORS configuration, cookies work without extra flags, and the same build
   runs in development and behind nginx.
 - **Logic out of components.** Key handling and URL building are plain functions with tests;
-  components only wire them to React. Swapping Sandbox for the real game means a new state schema
-  and a new drawing function, not a rewrite.
+  components only wire them to React. Swapping Sandbox for chess means a new state schema and a
+  new board component, not a rewrite.

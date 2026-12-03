@@ -56,7 +56,7 @@ export function parseClientMessage(raw: unknown): ClientMessage | undefined {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Sandbox: the placeholder game (apps/game/src/games/sandbox.ts).
+// Sandbox: the placeholder game until chess (apps/game/src/games/sandbox.ts).
 // ---------------------------------------------------------------------------------------------
 
 /** The direction to move in; each axis from -1 to 1 (finite numbers only). */
