@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  chessInputSchema,
+  chessStateSchema,
   encodeServerMessage,
   inputMessage,
   parseClientMessage,
   parseServerMessage,
-  sandboxInputSchema,
-  sandboxStateSchema,
 } from "./index.ts";
 
 describe("parseServerMessage", () => {
@@ -61,17 +61,58 @@ describe("encodeServerMessage", () => {
   });
 });
 
-describe("sandboxInputSchema", () => {
-  it("rejects directions out of range or not finite", () => {
-    expect(sandboxInputSchema.safeParse({ x: 2, y: 0 }).success).toBe(false);
-    expect(sandboxInputSchema.safeParse({ x: Infinity, y: 0 }).success).toBe(false);
-    expect(sandboxInputSchema.safeParse({ x: Number.NaN, y: 0 }).success).toBe(false);
+describe("chessInputSchema", () => {
+  it("accepts a move with or without promotion", () => {
+    expect(chessInputSchema.parse({ type: "move", from: "e2", to: "e4" })).toEqual({
+      type: "move",
+      from: "e2",
+      to: "e4",
+    });
+    expect(
+      chessInputSchema.parse({ type: "move", from: "e7", to: "e8", promotion: "q" }),
+    ).toEqual({
+      type: "move",
+      from: "e7",
+      to: "e8",
+      promotion: "q",
+    });
+  });
+
+  it("rejects invalid squares, promotions and unknown actions", () => {
+    expect(chessInputSchema.safeParse({ type: "move", from: "e9", to: "e4" }).success).toBe(false);
+    expect(chessInputSchema.safeParse({ type: "move", from: "E2", to: "e4" }).success).toBe(false);
+    expect(
+      chessInputSchema.safeParse({ type: "move", from: "e7", to: "e8", promotion: "k" }).success,
+    ).toBe(false);
+    expect(chessInputSchema.safeParse({ type: "teleport", from: "e2", to: "e4" }).success).toBe(
+      false,
+    );
   });
 });
 
-describe("sandboxStateSchema", () => {
-  it("accepts what the Sandbox sends", () => {
-    const state = { width: 800, height: 600, players: [{ id: 1, x: 400, y: 300 }] };
-    expect(sandboxStateSchema.parse(state)).toEqual(state);
+describe("chessStateSchema", () => {
+  it("accepts what ChessGame sends", () => {
+    const state = {
+      fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      turn: "w" as const,
+      players: { white: 1, black: null },
+      lastMove: null,
+      inCheck: false,
+      status: "waiting" as const,
+    };
+    expect(chessStateSchema.parse(state)).toEqual(state);
+  });
+
+  it("rejects invalid seats or turn values", () => {
+    expect(
+      chessStateSchema.safeParse({
+        fen: "8/8/8/8/8/8/8/8 w - - 0 1",
+        turn: "white",
+        players: { white: 0, black: null },
+        lastMove: null,
+        inCheck: false,
+        status: "waiting",
+      }).success,
+    ).toBe(false);
   });
 });

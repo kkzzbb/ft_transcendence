@@ -56,19 +56,52 @@ export function parseClientMessage(raw: unknown): ClientMessage | undefined {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Sandbox: the placeholder game until chess (apps/game/src/games/sandbox.ts).
+// Chess: player actions and authoritative game state (apps/game/src/games/chess.ts).
 // ---------------------------------------------------------------------------------------------
 
-/** The direction to move in; each axis from -1 to 1 (finite numbers only). */
-export const sandboxInputSchema = z.object({
-  x: z.number().min(-1).max(1),
-  y: z.number().min(-1).max(1),
-});
-export type SandboxInput = z.infer<typeof sandboxInputSchema>;
+/** One square on the board in algebraic coordinates, from "a1" to "h8". */
+export const chessSquareSchema = z.string().regex(/^[a-h][1-8]$/);
+export type ChessSquare = z.infer<typeof chessSquareSchema>;
 
-export const sandboxStateSchema = z.object({
-  width: z.number().positive(),
-  height: z.number().positive(),
-  players: z.array(z.object({ id: z.number().int().positive(), x: z.number(), y: z.number() })),
+/** Piece a pawn can promote to when reaching the last rank. */
+export const chessPromotionSchema = z.enum(["q", "r", "b", "n"]);
+export type ChessPromotion = z.infer<typeof chessPromotionSchema>;
+
+/** Side to move or player colour, matching chess.js ("w" = white, "b" = black). */
+export const chessColorSchema = z.enum(["w", "b"]);
+export type ChessColor = z.infer<typeof chessColorSchema>;
+
+/** A player action sent inside `{"type":"input","data":...}`. */
+export const chessInputSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("move"),
+    from: chessSquareSchema,
+    to: chessSquareSchema,
+    promotion: chessPromotionSchema.optional(),
+  }),
+]);
+export type ChessInput = z.infer<typeof chessInputSchema>;
+
+/** The last move played, used by the browser to highlight squares and show notation. */
+export const chessLastMoveSchema = z.object({
+  from: chessSquareSchema,
+  to: chessSquareSchema,
+  san: z.string().min(1),
 });
-export type SandboxState = z.infer<typeof sandboxStateSchema>;
+export type ChessLastMove = z.infer<typeof chessLastMoveSchema>;
+
+const playerSeatSchema = z.number().int().positive().nullable();
+
+/** Authoritative chess snapshot broadcast inside `{"type":"state","tick":...,"state":...}`. */
+export const chessStateSchema = z.object({
+  fen: z.string().min(1),
+  turn: chessColorSchema,
+  players: z.object({
+    white: playerSeatSchema,
+    black: playerSeatSchema,
+  }),
+  lastMove: chessLastMoveSchema.nullable(),
+  inCheck: z.boolean(),
+  status: z.enum(["waiting", "playing", "finished"]),
+});
+export type ChessState = z.infer<typeof chessStateSchema>;
