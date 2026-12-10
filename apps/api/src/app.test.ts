@@ -16,7 +16,7 @@ async function get(deps: AppDeps, path: string): Promise<Response> {
   return fetch(`${await app.getUrl()}${path}`);
 }
 
-const dbUp: AppDeps = { isDatabaseUp: () => Promise.resolve(true) };
+const dbUp: AppDeps = { db: undefined, isDatabaseUp: () => Promise.resolve(true) };
 
 describe("GET /api/health", () => {
   it("reports the database as up when it answers", async () => {
@@ -27,7 +27,7 @@ describe("GET /api/health", () => {
 
   it("reports the database as down when the check fails", async () => {
     const res = await get(
-      { isDatabaseUp: () => Promise.reject(new Error("no db")) },
+      { db: undefined, isDatabaseUp: () => Promise.reject(new Error("no db")) },
       "/api/health",
     );
     expect(healthResponseSchema.parse(await res.json())).toEqual({ status: "ok", db: "down" });

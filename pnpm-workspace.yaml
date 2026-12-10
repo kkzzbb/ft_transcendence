@@ -6,6 +6,11 @@ packages:
 ignoredBuiltDependencies:
   - "@swc/core"
 
+# Prisma downloads its migration engine at install time, so Docker images have it built in.
+onlyBuiltDependencies:
+  - "@prisma/engines"
+  - prisma
+
 # Every dependency version lives here, once. Packages refer to it with "catalog:".
 catalog:
   "@eslint/js": ^10.0.1
@@ -14,6 +19,9 @@ catalog:
   "@nestjs/core": ~12.5.1
   "@nestjs/platform-express": ~12.5.1
   "@nestjs/testing": ~12.5.1
+  # The Prisma packages must all have the same version; change them together.
+  "@prisma/adapter-pg": ~7.10.1
+  "@prisma/client": ~7.10.1
   "@swc-node/register": ^1.12.1
   "@swc/core": ^1.16.21
   "@tailwindcss/vite": ^4.3.5
@@ -25,8 +33,8 @@ catalog:
   eslint: ^10.15.0
   eslint-config-prettier: ^10.1.8
   eslint-plugin-react-hooks: ^7.1.1
-  postgres: ^4.1.1
   prettier: ^3.9.10
+  prisma: ~7.10.1
   react: ^19.3.1
   react-dom: ^19.3.1
   reflect-metadata: ^0.2.2

@@ -109,6 +109,10 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db   # Pos
   injected class as a value, never with `import type`, or Nest cannot see it at runtime.
 - Outside dependencies (database, clock, ...) come from `main.ts` through `AppModule.forRoot(deps)`
   and are injected with `@Inject(APP_DEPS)`. Never read `process.env` outside `main.ts`.
+- The database schema is `prisma/schema.prisma` (see `docs/setup/11-prisma.md`). After changing
+  it, run `pnpm --filter @transcendence/api db:migrate --name <change>` and commit the new folder
+  in `prisma/migrations/`. Import the client from `src/generated/prisma/client.ts`; it is
+  generated on `pnpm install` and ignored by git. Never edit a migration that is on `main`.
 - Test a service with `Test.createTestingModule` and fake deps; test routes through `createApp`
   (see `src/app.test.ts`). Vitest uses SWC (`vitest.config.ts`) so decorators work in tests.
 
@@ -162,4 +166,4 @@ force-push a branch, or touch another person's branch, unless that person asks.
 - Small commits with an imperative subject (`Add ...`, `Fix ...`). The pull request title follows
   the same style; it becomes the commit subject on `main` after the squash.
 - Never commit `.env`, `node_modules/`, build output, or generated files other than
-  `pnpm-lock.yaml`.
+  `pnpm-lock.yaml` and Prisma migrations.

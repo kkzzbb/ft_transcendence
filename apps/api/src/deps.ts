@@ -1,5 +1,9 @@
-/** Everything the API needs from the outside world. `main.ts` builds the real ones; tests pass fakes. */
+import type { Database } from "./database.ts";
+
+/** Everything the API needs from the outside world. `main.ts` builds the real ones; tests pass fakes */
 export interface AppDeps {
+  /** The Prisma client, or undefined when no DATABASE_URL is set. */
+  db: Database | undefined;
   /** Resolves to true when the database answers. */
   isDatabaseUp: () => Promise<boolean>;
 }
