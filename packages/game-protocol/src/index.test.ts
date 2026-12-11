@@ -68,9 +68,7 @@ describe("chessInputSchema", () => {
       from: "e2",
       to: "e4",
     });
-    expect(
-      chessInputSchema.parse({ type: "move", from: "e7", to: "e8", promotion: "q" }),
-    ).toEqual({
+    expect(chessInputSchema.parse({ type: "move", from: "e7", to: "e8", promotion: "q" })).toEqual({
       type: "move",
       from: "e7",
       to: "e8",

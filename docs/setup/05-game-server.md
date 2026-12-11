@@ -3,9 +3,8 @@
 ## What
 
 `apps/game`: the authoritative game server, in TypeScript on Node 22. Browsers connect to it over
-WebSocket, send their input, and receive the game state many times per second. The game is
-chess; until it is written, the server runs a placeholder called **Sandbox**: every player is a
-dot that moves around an arena.
+WebSocket, send their moves, and receive the chess game state. Rules and legality are handled by
+`chess.js` inside `ChessGame`.
 
 | Path                      | Purpose                                                                      |
 | ------------------------- | ---------------------------------------------------------------------------- |
@@ -13,7 +12,7 @@ dot that moves around an arena.
 | `src/engine/fixedStep.ts` | Turns real time into fixed-size simulation steps                             |
 | `src/engine/ticker.ts`    | One turn of the game loop: step, then broadcast                              |
 | `src/engine/room.ts`      | Runs one `Game`, speaks the protocol, sends through an `Outbox`              |
-| `src/games/sandbox.ts`    | The placeholder game, until chess replaces it                                |
+| `src/games/chess.ts`      | Authoritative chess game backed by `chess.js`                                |
 | `src/net/wsServer.ts`     | WebSocket server ([ws](https://github.com/websockets/ws)); the real `Outbox` |
 | `src/config.ts`           | Reads `GAME_PORT` (default 4000) and `GAME_TICK_RATE` (default 30)           |
 | `src/main.ts`             | The only file that reads the environment; wires everything up                |
@@ -43,14 +42,17 @@ imported by both the game server and the web app:
 | server → client | `{"type":"state","tick":42,"state":{...}}`   |
 | server → client | `{"type":"error","message":"invalid input"}` |
 
-What goes in `data` and `state` is up to each game. For Sandbox, `data` is a direction
-`{"x":1,"y":0}` (`sandboxInputSchema`) and `state` is
-`{"width":800,"height":600,"players":[{"id":1,"x":400,"y":300}]}` (`sandboxStateSchema`).
+What goes in `data` and `state` is defined by the chess schemas in `packages/game-protocol`:
 
-**Adding chess** means adding its input and state schemas to `packages/game-protocol`,
-writing one class that implements `Game` (`onJoin`, `onLeave`, `onInput`, `update`, `snapshot`)
-and creating it in `main.ts` instead of `Sandbox`. The engine, the network and the loop stay the
-same.
+- `data` (`chessInputSchema`): a player action, starting with a move
+  `{"type":"move","from":"e2","to":"e4"}` (plus optional `"promotion":"q"|"r"|"b"|"n"`).
+- `state` (`chessStateSchema`): the authoritative snapshot with `fen`, `turn` (`"w" | "b"`),
+  `players` (`{ white, black }`), `lastMove`, `inCheck`, and `status`
+  (`"waiting" | "playing" | "finished"`).
+
+`ChessGame` assigns the first two players to connect to white and black, rejects moves that fail
+schema validation, violate chess rules, or arrive out of turn, and exposes the board state through
+`snapshot()`. The engine, the network, and the loop stay independent of chess rules.
 
 Test and run:
 
@@ -80,10 +82,9 @@ pnpm --filter @transcendence/game dev
   stalls, it runs at most five steps to catch up and drops the rest instead of freezing.
 - **The engine doesn't know the game, and the game doesn't know the network or the clock.**
   `Room` talks to an `Outbox` interface and the ticker takes a `now()` function, so tests check
-  the protocol and the loop with fakes. Swapping Sandbox for chess touches one line of
-  `main.ts`.
+  the protocol, the chess rules, and the loop with fakes.
 - **Never trust input.** `Room` rejects messages over 4 KB and anything that is not a valid client
-  message; each `Game` checks every field of `data` with a schema (Sandbox rejects infinity and
-  out-of-range numbers). Bad input gets an error message, never a crash.
+  message; `ChessGame` checks every field of `data` with `chessInputSchema` and validates move
+  legality and turn ownership with `chess.js`. Bad input gets an error message, never a crash.
 - **No TLS here.** nginx terminates HTTPS and WSS in front of the game server (step 7), so the
   game server only speaks plain WebSocket inside the Docker network.
