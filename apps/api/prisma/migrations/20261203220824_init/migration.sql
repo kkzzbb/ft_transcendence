@@ -1,0 +1,2 @@
+-- The first migration has no tables yet. Applying it creates Prisma's own _prisma_migrations
+-- table, which shows that migrations run when the API starts. Tables come in later migrations.

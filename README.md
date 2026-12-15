@@ -102,13 +102,13 @@ _Communication channels and meeting rhythm: to be written._
 
 ## Technical Stack
 
-| Part        | Technology                            |
-| ----------- | ------------------------------------- |
-| Web app     | TypeScript, React, Vite, Tailwind CSS |
-| API         | TypeScript, Node, NestJS              |
-| Game server | TypeScript, Node, ws                  |
-| Database    | PostgreSQL                            |
-| Deployment  | Docker Compose, nginx with HTTPS      |
+| Part        | Technology                             |
+| ----------- | -------------------------------------- |
+| Web app     | TypeScript, React, Vite, Tailwind CSS  |
+| API         | TypeScript, Node, NestJS, Prisma (ORM) |
+| Game server | TypeScript, Node, ws                   |
+| Database    | PostgreSQL                             |
+| Deployment  | Docker Compose, nginx with HTTPS       |
 
 ## Database Schema
 

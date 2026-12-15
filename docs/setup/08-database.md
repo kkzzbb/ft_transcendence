@@ -38,8 +38,7 @@ Open a SQL prompt:
 docker compose exec db psql -U transcendence transcendence
 ```
 
-The tables come later, together with the features that need them (users first). The schema will
-be documented in the README's "Database Schema" section as it grows.
+The tables come later, together with the features that need them (users first). The API reaches the database through Prisma, from step 11 on. The schema will be documented in the README's "Database Schema" section as it grows.
 
 ## Why
 

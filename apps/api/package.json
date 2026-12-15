@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "node --env-file-if-exists=../../.env --import @swc-node/register/esm-register --watch src/main.ts",
     "start": "node --import @swc-node/register/esm-register src/main.ts",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
     "typecheck": "tsc",
     "test": "vitest run"
   },
@@ -12,10 +15,12 @@
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/platform-express": "catalog:",
-    "@transcendence/api-schemas": "workspace:*",
+    "@prisma/adapter-pg": "catalog:",
+    "@prisma/client": "catalog:",
     "@swc-node/register": "catalog:",
     "@swc/core": "catalog:",
-    "postgres": "catalog:",
+    "@transcendence/api-schemas": "workspace:*",
+    "prisma": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:"
   },

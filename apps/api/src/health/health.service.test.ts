@@ -12,12 +12,12 @@ async function serviceWith(deps: AppDeps): Promise<HealthService> {
 
 describe("HealthService", () => {
   it("says up when the database answers", async () => {
-    const health = await serviceWith({ isDatabaseUp: () => Promise.resolve(true) });
+    const health = await serviceWith({ db: undefined, isDatabaseUp: () => Promise.resolve(true) });
     await expect(health.check()).resolves.toEqual({ status: "ok", db: "up" });
   });
 
   it("says down when the database check returns false", async () => {
-    const health = await serviceWith({ isDatabaseUp: () => Promise.resolve(false) });
+    const health = await serviceWith({ db: undefined, isDatabaseUp: () => Promise.resolve(false) });
     await expect(health.check()).resolves.toEqual({ status: "ok", db: "down" });
   });
 });
