@@ -1,0 +1,14 @@
+// The database schema. Change it, then create a migration from the API folder:
+//   pnpm --filter @transcendence/api db:migrate --name <what-changed>
+// See docs/setup/11-prisma.md.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}

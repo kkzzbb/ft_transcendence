@@ -1,14 +1,15 @@
-import postgres from "postgres";
 import { createApp } from "./app.ts";
 import { readConfig } from "./config.ts";
+import { createDatabase } from "./database.ts";
 
 const config = readConfig(process.env);
-const sql = config.databaseUrl ? postgres(config.databaseUrl, { connect_timeout: 3 }) : undefined;
+const db = config.databaseUrl ? createDatabase(config.databaseUrl) : undefined;
 
 const app = await createApp({
+  db,
   isDatabaseUp: async () => {
-    if (!sql) return false;
-    await sql`select 1`;
+    if (!db) return false;
+    await db.$queryRaw`SELECT 1`;
     return true;
   },
 });
@@ -21,7 +22,7 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) {
   process.once(signal, () => {
     void app
       .close()
-      .then(() => sql?.end())
+      .then(() => db?.$disconnect())
       .finally(() => process.exit(0));
   });
 }

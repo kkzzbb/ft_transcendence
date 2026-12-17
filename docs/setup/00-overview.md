@@ -15,5 +15,6 @@ each change goes through a GitHub issue and pull request:
 | 8    | `08-database.md`              | PostgreSQL                                     |
 | 9    | `09-setup-script-and-ci.md`   | `scripts/setup.sh` and GitHub Actions CI       |
 | 10   | `10-github-workflow.md`       | Issues, branches, pull requests, templates     |
+| 11   | `11-prisma.md`                | Prisma ORM, migrations at container start      |
 
 To set up a new machine, follow [../wsl-quickstart.md](../wsl-quickstart.md).
