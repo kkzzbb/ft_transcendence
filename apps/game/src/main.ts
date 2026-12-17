@@ -2,13 +2,13 @@ import { readConfig } from "./config.ts";
 import { FixedStep } from "./engine/fixedStep.ts";
 import { Room } from "./engine/room.ts";
 import { createTicker } from "./engine/ticker.ts";
-import { Sandbox } from "./games/sandbox.ts";
+import { ChessGame } from "./games/chess.ts";
 import { WsServer } from "./net/wsServer.ts";
 
 const config = readConfig(process.env);
 
 const server = new WsServer();
-const room = new Room(new Sandbox(), server);
+const room = new Room(new ChessGame(), server);
 const stepper = new FixedStep(1 / config.tickRate, 5);
 const tick = createTicker(room, stepper, () => performance.now() / 1000);
 
