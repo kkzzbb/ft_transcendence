@@ -1,63 +1,44 @@
-import { useEffect, useRef } from "react";
-import { directionFromKeys, isGameKey } from "./input.ts";
+import type { ChessState } from "@transcendence/game-protocol";
 import { useGame } from "./useGame.ts";
 
-/** Draws the Sandbox placeholder (until chess) and sends the arrow keys / WASD to the server. */
+function seatForPlayer(
+  player: number | undefined,
+  state: ChessState | undefined,
+): "white" | "black" | "spectator" | undefined {
+  if (player === undefined || !state) return undefined;
+  if (state.players.white === player) return "white";
+  if (state.players.black === player) return "black";
+  return "spectator";
+}
+
+/** Temporary view of the live chess state until the full board UI (#34–#36) replaces it. */
 export function GameView() {
-  const { connection, player, state, sendInput } = useGame();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  // Keyboard: send the new direction whenever the set of held keys changes.
-  useEffect(() => {
-    const held = new Set<string>();
-    const update = (event: KeyboardEvent, down: boolean) => {
-      if (!isGameKey(event.code)) return;
-      event.preventDefault();
-      const changed = down ? !held.has(event.code) : held.has(event.code);
-      if (down) held.add(event.code);
-      else held.delete(event.code);
-      if (changed) sendInput(directionFromKeys(held));
-    };
-    const onDown = (event: KeyboardEvent) => {
-      update(event, true);
-    };
-    const onUp = (event: KeyboardEvent) => {
-      update(event, false);
-    };
-    window.addEventListener("keydown", onDown);
-    window.addEventListener("keyup", onUp);
-    return () => {
-      window.removeEventListener("keydown", onDown);
-      window.removeEventListener("keyup", onUp);
-    };
-  }, [sendInput]);
-
-  // Drawing: redraw whenever a new state arrives.
-  useEffect(() => {
-    const context = canvasRef.current?.getContext("2d");
-    if (!context || !state) return;
-    context.clearRect(0, 0, state.width, state.height);
-    for (const dot of state.players) {
-      context.fillStyle = dot.id === player ? "#34d399" : "#94a3b8";
-      context.beginPath();
-      context.arc(dot.x, dot.y, 12, 0, Math.PI * 2);
-      context.fill();
-    }
-  }, [state, player]);
+  const { connection, player, state } = useGame();
+  const seat = seatForPlayer(player, state);
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-col gap-3 rounded-lg border border-slate-800 bg-slate-900 p-4">
       <p className="text-sm text-slate-400">
         Game server: {connection}
-        {player !== undefined && ` · you are player ${String(player)} (green)`} · move with WASD or
-        the arrow keys
+        {player !== undefined && ` · player ${String(player)}`}
+        {seat !== undefined && ` (${seat})`}
       </p>
-      <canvas
-        ref={canvasRef}
-        width={state?.width ?? 800}
-        height={state?.height ?? 600}
-        className="w-full max-w-3xl rounded-lg border border-slate-800 bg-slate-900"
-      />
+      {state && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          <dt className="text-slate-400">Status</dt>
+          <dd>{state.status}</dd>
+          <dt className="text-slate-400">Turn</dt>
+          <dd>{state.turn === "w" ? "White" : "Black"}</dd>
+          <dt className="text-slate-400">FEN</dt>
+          <dd className="break-all font-mono text-xs text-slate-300">{state.fen}</dd>
+          {state.lastMove && (
+            <>
+              <dt className="text-slate-400">Last move</dt>
+              <dd>{state.lastMove.san}</dd>
+            </>
+          )}
+        </dl>
+      )}
     </section>
   );
 }

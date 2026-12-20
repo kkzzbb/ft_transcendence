@@ -9,7 +9,7 @@ each change goes through a GitHub issue and pull request:
 | 2    | `02-workspace-and-tooling.md` | pnpm workspace, TypeScript, ESLint, Prettier   |
 | 3    | `03-api-schemas.md`           | Shared Zod schemas                             |
 | 4    | `04-api.md`                   | NestJS API with health check                   |
-| 5    | `05-game-server.md`           | Game server: engine, WebSocket, Sandbox        |
+| 5    | `05-game-server.md`           | Game server: engine, WebSocket, chess          |
 | 6    | `06-web.md`                   | React web app and the game protocol schemas    |
 | 7    | `07-docker.md`                | Docker Compose, nginx with HTTPS               |
 | 8    | `08-database.md`              | PostgreSQL                                     |
