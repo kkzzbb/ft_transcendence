@@ -79,6 +79,10 @@ export const chessInputSchema = z.discriminatedUnion("type", [
     to: chessSquareSchema,
     promotion: chessPromotionSchema.optional(),
   }),
+  z.object({ type: z.literal("resign") }),
+  z.object({ type: z.literal("draw_offer") }),
+  z.object({ type: z.literal("draw_accept") }),
+  z.object({ type: z.literal("draw_decline") }),
 ]);
 export type ChessInput = z.infer<typeof chessInputSchema>;
 
@@ -90,6 +94,30 @@ export const chessLastMoveSchema = z.object({
 });
 export type ChessLastMove = z.infer<typeof chessLastMoveSchema>;
 
+/** Outcome of a finished game. */
+export const chessResultSchema = z.enum(["white", "black", "draw"]);
+export type ChessResult = z.infer<typeof chessResultSchema>;
+
+/** How a finished game ended. */
+export const chessEndReasonSchema = z.enum([
+  "checkmate",
+  "timeout",
+  "resign",
+  "stalemate",
+  "threefold_repetition",
+  "fifty_move_rule",
+  "insufficient_material",
+  "draw_agreement",
+]);
+export type ChessEndReason = z.infer<typeof chessEndReasonSchema>;
+
+/** Remaining time on both players' clocks, in milliseconds. */
+export const chessClocksSchema = z.object({
+  whiteMs: z.number().int().nonnegative(),
+  blackMs: z.number().int().nonnegative(),
+});
+export type ChessClocks = z.infer<typeof chessClocksSchema>;
+
 const playerSeatSchema = z.number().int().positive().nullable();
 
 /** Authoritative chess snapshot broadcast inside `{"type":"state","tick":...,"state":...}`. */
@@ -100,8 +128,12 @@ export const chessStateSchema = z.object({
     white: playerSeatSchema,
     black: playerSeatSchema,
   }),
+  clocks: chessClocksSchema,
   lastMove: chessLastMoveSchema.nullable(),
   inCheck: z.boolean(),
+  drawOffer: chessColorSchema.nullable(),
   status: z.enum(["waiting", "playing", "finished"]),
+  result: chessResultSchema.nullable(),
+  reason: chessEndReasonSchema.nullable(),
 });
 export type ChessState = z.infer<typeof chessStateSchema>;
