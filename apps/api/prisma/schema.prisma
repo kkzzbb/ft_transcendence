@@ -12,3 +12,13 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model User {
+  id			      String		@id @default(uuid())
+  username  	  String		@unique
+  email			    String	 	@unique
+  passwordHash	String
+  createdAt		  DateTime	@default(now())
+
+  @@map("users")          
+}

@@ -1,6 +1,7 @@
 import { Global, Module, type DynamicModule } from "@nestjs/common";
 import { APP_DEPS, type AppDeps } from "./deps.ts";
 import { HealthModule } from "./health/health.module.ts";
+import { AuthModule } from "./auth/auth.module.ts";
 
 /**
  * The root module. `forRoot(deps)` makes the outside dependencies injectable everywhere with
@@ -12,7 +13,7 @@ export class AppModule {
   static forRoot(deps: AppDeps): DynamicModule {
     return {
       module: AppModule,
-      imports: [HealthModule],
+      imports: [AuthModule, HealthModule],
       providers: [{ provide: APP_DEPS, useValue: deps }],
       exports: [APP_DEPS],
     };
