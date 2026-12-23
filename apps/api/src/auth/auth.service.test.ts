@@ -1,45 +1,29 @@
-import { ConflictException, ServiceUnavailableException } from "@nestjs/common";
+import {
+  ConflictException,
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { describe, expect, it } from "vitest";
 import type { Database } from "../database.ts";
 import { APP_DEPS, type AppDeps } from "../deps.ts";
 import { AuthService } from "./auth.service.ts";
 import { verifyPassword } from "./password.ts";
+import { verifyToken } from "./token.ts";
+import { fakeDb, type StoredUser } from "./fakeDb.ts";
 
-interface StoredUser {
-  id: string;
-  username: string;
-  email: string;
-  passwordHash: string;
-  createdAt: Date;
-}
+const secret = "a-test-secret-that-is-long-enough-32+";
 
-/** Just enough of Prisma's `db.user` for signup, backed by an array. */
-function fakeDb(users: StoredUser[]): Database {
-  const db = {
-    user: {
-      findFirst: ({ where }: { where: { OR: { username?: string; email?: string }[] } }) =>
-        Promise.resolve(
-          users.find((u) =>
-            where.OR.some((c) => c.username === u.username || c.email === u.email),
-          ) ?? null,
-        ),
-      create: ({ data }: { data: Omit<StoredUser, "id" | "createdAt"> }) => {
-        const user = {
-          ...data,
-          id: "3f2b8c1e-4a5d-4e6f-9a7b-1c2d3e4f5a6b",
-          createdAt: new Date("2026-12-18T14:17:28.000Z"),
-        };
-        users.push(user);
-        return Promise.resolve(user);
-      },
-    },
+async function serviceWith(
+  db: Database | undefined,
+  overrides: Partial<AppDeps> = {},
+): Promise<AuthService> {
+  const deps: AppDeps = {
+    db,
+    jwtSecret: secret,
+    isDatabaseUp: () => Promise.resolve(true),
+    ...overrides,
   };
-  return db as unknown as Database;
-}
-
-async function serviceWith(db: Database | undefined): Promise<AuthService> {
-  const deps: AppDeps = { db, isDatabaseUp: () => Promise.resolve(true) };
   const moduleRef = await Test.createTestingModule({
     providers: [AuthService, { provide: APP_DEPS, useValue: deps }],
   }).compile();
@@ -84,5 +68,44 @@ describe("AuthService.signup", () => {
   it("says the database is unavailable when there is none", async () => {
     const auth = await serviceWith(undefined);
     await expect(auth.signup(hive)).rejects.toThrow(ServiceUnavailableException);
+  });
+});
+
+describe("AuthService.login", () => {
+  async function serviceWithHive(): Promise<AuthService> {
+    const auth = await serviceWith(fakeDb([]));
+    await auth.signup(hive);
+    return auth;
+  }
+
+  it("logs in with the username and gives a token for that user", async () => {
+    const auth = await serviceWithHive();
+    const { user, token } = await auth.login({ login: "hive", password: "helsinki" });
+
+    expect(user.username).toBe("hive");
+    expect(user).not.toHaveProperty("passwordHash");
+    expect(await verifyToken(token, secret)).toEqual({ id: user.id, username: "hive" });
+  });
+
+  it("logs in with the email too", async () => {
+    const auth = await serviceWithHive();
+    const { user } = await auth.login({ login: "hive@example.com", password: "helsinki" });
+    expect(user.username).toBe("hive");
+  });
+
+  it("gives the same 401 for a wrong password and an unknown user", async () => {
+    const auth = await serviceWithHive();
+    const wrong = new UnauthorizedException("Wrong login or password");
+    await expect(auth.login({ login: "hive", password: "stockholm" })).rejects.toThrow(wrong);
+    await expect(auth.login({ login: "nobody", password: "helsinki" })).rejects.toThrow(wrong);
+  });
+
+  it("says login is unavailable without a JWT secret", async () => {
+    const users: StoredUser[] = [];
+    await (await serviceWith(fakeDb(users))).signup(hive);
+    const auth = await serviceWith(fakeDb(users), { jwtSecret: undefined });
+    await expect(auth.login({ login: "hive", password: "helsinki" })).rejects.toThrow(
+      ServiceUnavailableException,
+    );
   });
 });
