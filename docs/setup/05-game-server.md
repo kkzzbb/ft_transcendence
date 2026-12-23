@@ -44,15 +44,20 @@ imported by both the game server and the web app:
 
 What goes in `data` and `state` is defined by the chess schemas in `packages/game-protocol`:
 
-- `data` (`chessInputSchema`): a player action, starting with a move
-  `{"type":"move","from":"e2","to":"e4"}` (plus optional `"promotion":"q"|"r"|"b"|"n"`).
+- `data` (`chessInputSchema`): a player action — `{"type":"move","from":"e2","to":"e4"}` (plus
+  optional `"promotion":"q"|"r"|"b"|"n"`), `{"type":"resign"}`, `{"type":"draw_offer"}`,
+  `{"type":"draw_accept"}`, or `{"type":"draw_decline"}`.
 - `state` (`chessStateSchema`): the authoritative snapshot with `fen`, `turn` (`"w" | "b"`),
-  `players` (`{ white, black }`), `lastMove`, `inCheck`, and `status`
-  (`"waiting" | "playing" | "finished"`).
+  `players` (`{ white, black }`), `clocks` (`{ whiteMs, blackMs }`), `lastMove`, `inCheck`,
+  `drawOffer`, `status` (`"waiting" | "playing" | "finished"`), `result`, and `reason`.
 
-`ChessGame` assigns the first two players to connect to white and black, rejects moves that fail
-schema validation, violate chess rules, or arrive out of turn, and exposes the board state through
-`snapshot()`. The engine, the network, and the loop stay independent of chess rules.
+`ChessGame` assigns the first two players to connect to white and black, counts down the active
+player's clock in `update(dt)` (default `15+0`, with configurable initial time and increment),
+rejects moves that fail schema validation, violate chess rules, or arrive out of turn, handles
+resignations and draw offers (an offer expires if the offerer's opponent plays a move), and detects
+every board and clock ending (`checkmate`, `timeout`, `resign`, `stalemate`,
+`threefold_repetition`, `fifty_move_rule`, `insufficient_material`, `draw_agreement`). The engine,
+the network, and the loop stay independent of chess rules.
 
 Test and run:
 
