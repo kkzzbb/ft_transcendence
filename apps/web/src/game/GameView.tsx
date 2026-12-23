@@ -29,12 +29,25 @@ export function GameView() {
           <dd>{state.status}</dd>
           <dt className="text-slate-400">Turn</dt>
           <dd>{state.turn === "w" ? "White" : "Black"}</dd>
+          <dt className="text-slate-400">Clocks</dt>
+          <dd>
+            White {Math.ceil(state.clocks.whiteMs / 1000)}s · Black{" "}
+            {Math.ceil(state.clocks.blackMs / 1000)}s
+          </dd>
           <dt className="text-slate-400">FEN</dt>
           <dd className="break-all font-mono text-xs text-slate-300">{state.fen}</dd>
           {state.lastMove && (
             <>
               <dt className="text-slate-400">Last move</dt>
               <dd>{state.lastMove.san}</dd>
+            </>
+          )}
+          {state.result && state.reason && (
+            <>
+              <dt className="text-slate-400">Result</dt>
+              <dd>
+                {state.result} ({state.reason})
+              </dd>
             </>
           )}
         </dl>

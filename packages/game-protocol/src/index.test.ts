@@ -62,7 +62,7 @@ describe("encodeServerMessage", () => {
 });
 
 describe("chessInputSchema", () => {
-  it("accepts a move with or without promotion", () => {
+  it("accepts a move, resign, and draw actions", () => {
     expect(chessInputSchema.parse({ type: "move", from: "e2", to: "e4" })).toEqual({
       type: "move",
       from: "e2",
@@ -74,6 +74,10 @@ describe("chessInputSchema", () => {
       to: "e8",
       promotion: "q",
     });
+    expect(chessInputSchema.parse({ type: "resign" })).toEqual({ type: "resign" });
+    expect(chessInputSchema.parse({ type: "draw_offer" })).toEqual({ type: "draw_offer" });
+    expect(chessInputSchema.parse({ type: "draw_accept" })).toEqual({ type: "draw_accept" });
+    expect(chessInputSchema.parse({ type: "draw_decline" })).toEqual({ type: "draw_decline" });
   });
 
   it("rejects invalid squares, promotions and unknown actions", () => {
@@ -94,22 +98,30 @@ describe("chessStateSchema", () => {
       fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
       turn: "w" as const,
       players: { white: 1, black: null },
+      clocks: { whiteMs: 900_000, blackMs: 900_000 },
       lastMove: null,
       inCheck: false,
+      drawOffer: null,
       status: "waiting" as const,
+      result: null,
+      reason: null,
     };
     expect(chessStateSchema.parse(state)).toEqual(state);
   });
 
-  it("rejects invalid seats or turn values", () => {
+  it("rejects invalid seats, clocks, result, or turn values", () => {
     expect(
       chessStateSchema.safeParse({
         fen: "8/8/8/8/8/8/8/8 w - - 0 1",
         turn: "white",
         players: { white: 0, black: null },
+        clocks: { whiteMs: -1, blackMs: 0 },
         lastMove: null,
         inCheck: false,
+        drawOffer: null,
         status: "waiting",
+        result: null,
+        reason: null,
       }).success,
     ).toBe(false);
   });
