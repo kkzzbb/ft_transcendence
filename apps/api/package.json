@@ -20,12 +20,15 @@
     "@swc-node/register": "catalog:",
     "@swc/core": "catalog:",
     "@transcendence/api-schemas": "workspace:*",
+    "argon2": "catalog:",
+    "jose": "catalog:",
     "prisma": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:"
   },
   "devDependencies": {
     "@nestjs/testing": "catalog:",
+    "@types/express": "catalog:",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "unplugin-swc": "catalog:",

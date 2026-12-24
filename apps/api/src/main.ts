@@ -7,6 +7,7 @@ const db = config.databaseUrl ? createDatabase(config.databaseUrl) : undefined;
 
 const app = await createApp({
   db,
+  jwtSecret: config.jwtSecret,
   isDatabaseUp: async () => {
     if (!db) return false;
     await db.$queryRaw`SELECT 1`;

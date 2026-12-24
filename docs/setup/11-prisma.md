@@ -42,7 +42,7 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db
 pnpm --filter @transcendence/api db:migrate --name add-users
 ```
 
-This writes a new folder in `prisma/migrations/`, applies it to your database and regenerates the client. Commit the migration folder together with the schema change. Never edit a migration that is already on `main`; make a new one instead.
+This writes a new folder in `prisma/migrations/`, and applies it to your database. It does not regenerate the client (Prisma 7 no longer does): run `pnpm --filter @transcendence/api exec prisma generate` afterwards. Commit the migration folder together with the schema change. Never edit a migration that is already on `main`; make a new one instead.
 
 Apply the migrations without creating new ones (what Docker does):
 

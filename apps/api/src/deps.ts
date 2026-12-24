@@ -6,6 +6,7 @@ export interface AppDeps {
   db: Database | undefined;
   /** Resolves to true when the database answers. */
   isDatabaseUp: () => Promise<boolean>;
+  jwtSecret?: string;
 }
 
 /** Injection token for `AppDeps`. A Symbol, because an interface does not exist at runtime. */

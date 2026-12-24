@@ -1,4 +1,4 @@
-_This project has been created as part of the 42 curriculum by kkzzbb, <login2>, <login3>._
+_This project has been created as part of the 42 curriculum by hyunjkim, jjahkola, wshoweky._
 
 # ft_transcendence
 
@@ -81,11 +81,11 @@ rules and code conventions are in [AGENTS.md](AGENTS.md);
 
 ## Team Information
 
-| Member | Role(s) | Responsibilities |
-| ------ | ------- | ---------------- |
-| kkzzbb | _TBD_   | _TBD_            |
-| _TBD_  | _TBD_   | _TBD_            |
-| _TBD_  | _TBD_   | _TBD_            |
+| Member   | Role(s) | Responsibilities |
+| -------- | ------- | ---------------- |
+| hyunjkim | _TBD_   | _TBD_            |
+| jjahkola | _TBD_   | _TBD_            |
+| wshoweky | _TBD_   | _TBD_            |
 
 ## Project Management
 
@@ -102,13 +102,13 @@ _Communication channels and meeting rhythm: to be written._
 
 ## Technical Stack
 
-| Part        | Technology                             |
-| ----------- | -------------------------------------- |
-| Web app     | TypeScript, React, Vite, Tailwind CSS  |
-| API         | TypeScript, Node, NestJS, Prisma (ORM) |
-| Game server | TypeScript, Node, ws                   |
-| Database    | PostgreSQL                             |
-| Deployment  | Docker Compose, nginx with HTTPS       |
+| Part        | Technology                                                 |
+| ----------- | ---------------------------------------------------------- |
+| Web app     | TypeScript, React, Vite, Tailwind CSS                      |
+| API         | TypeScript, Node, NestJS, Prisma (ORM), argon2, JWT (jose) |
+| Game server | TypeScript, Node, ws                                       |
+| Database    | PostgreSQL                                                 |
+| Deployment  | Docker Compose, nginx with HTTPS                           |
 
 ## Database Schema
 

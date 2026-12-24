@@ -9,4 +9,13 @@ describe("readConfig", () => {
   it("rejects a port that is not a number", () => {
     expect(() => readConfig({ PORT: "abc" })).toThrow(/PORT/);
   });
+
+  it("reads a long enought JWT secret", () => {
+    const secret = "x".repeat(32);
+    expect(readConfig({ JWT_SECRET: secret }).jwtSecret).toBe(secret);
+  });
+
+  it("rejects a JWT secret shorter than 32 characters", () => {
+    expect(() => readConfig({ JWT_SECRET: "short" })).toThrow(/JWT_SECRET/);
+  });
 });
