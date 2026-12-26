@@ -8,7 +8,7 @@
 | `packages/game-protocol` | Zod schemas for the game server's WebSocket messages |
 
 The page shows a badge with the API and database health and a temporary view of the live chess
-state. An empty chessboard is available separately in the development preview.
+state. A chessboard showing the starting position is available in the development preview.
 
 | File                    | Purpose                                                      |
 | ----------------------- | ------------------------------------------------------------ |
@@ -53,7 +53,7 @@ pnpm --filter @transcendence/web dev
 
 Then open <http://localhost:5173>. Open a second tab to see two players.
 
-To preview the empty chessboard, run only the web command and open
+To preview the chessboard with the starting pieces, run only the web command and open
 <http://localhost:5173/?chessboard>. The preview uses Vite's development mode and runs without the
 API or game server. The regular URL opens the live chess state view.
 

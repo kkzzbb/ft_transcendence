@@ -1,3 +1,4 @@
+import { DEFAULT_POSITION } from "chess.js";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
@@ -13,7 +14,7 @@ createRoot(root).render(
   <StrictMode>
     {previewBoard ? (
       <main className="mx-auto flex max-w-4xl justify-center px-4 py-8">
-        <Chessboard />
+        <Chessboard fen={DEFAULT_POSITION} />
       </main>
     ) : (
       <App />
