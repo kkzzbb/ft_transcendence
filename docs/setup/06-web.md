@@ -7,9 +7,8 @@
 | `apps/web`               | The browser app: React, Vite, Tailwind CSS           |
 | `packages/game-protocol` | Zod schemas for the game server's WebSocket messages |
 
-The page shows a badge with the API and database health, and draws the Sandbox placeholder game
-from step 5 (until the chessboard replaces it): your dot is green, you move it with WASD or the
-arrow keys.
+The page shows a badge with the API and database health and a temporary view of the live chess
+state. An empty chessboard is available separately in the development preview.
 
 | File                    | Purpose                                                      |
 | ----------------------- | ------------------------------------------------------------ |
@@ -17,8 +16,7 @@ arrow keys.
 | `src/api.ts`            | `fetchHealth()`, checked with `@transcendence/api-schemas`   |
 | `src/HealthBadge.tsx`   | The health badge                                             |
 | `src/game/useGame.ts`   | Opens the WebSocket, parses every message, exposes the state |
-| `src/game/GameView.tsx` | Keyboard input and canvas drawing                            |
-| `src/game/input.ts`     | Held keys → direction (pure function, tested)                |
+| `src/game/GameView.tsx` | Displays the live chess state                                |
 | `src/game/gameUrl.ts`   | `ws://` or `wss://` + the page's host + `/game`              |
 
 ## How
@@ -29,11 +27,13 @@ arrow keys.
   are hard-coded in the browser code.
 - **Every message from a server is parsed.** `fetchHealth` parses with `healthResponseSchema`;
   `useGame` parses each WebSocket message with `parseServerMessage` and the game state with
-  `sandboxStateSchema`. A message that doesn't match is dropped instead of crashing a component.
+  `chessStateSchema`. A message that doesn't match is dropped instead of crashing a component.
 - **`packages/game-protocol`** is imported by both the web app and the game server, so a change
   to the protocol or to a game's `state`/`input` schema is type-checked on both sides at once.
 - **Tailwind CSS v4** is loaded by its Vite plugin; `src/index.css` is a single
   `@import "tailwindcss"`.
+- `src/chess/board.ts` uses chess.js to turn a FEN position into pieces keyed by square. Keeping
+  the conversion in a plain function lets us test it without React or a running server.
 - `tsconfig.json` switches to `"moduleResolution": "Bundler"` and adds the DOM types, because Vite,
   not Node, resolves the imports here.
 
@@ -53,6 +53,10 @@ pnpm --filter @transcendence/web dev
 
 Then open <http://localhost:5173>. Open a second tab to see two players.
 
+To preview the empty chessboard, run only the web command and open
+<http://localhost:5173/?chessboard>. The preview uses Vite's development mode and runs without the
+API or game server. The regular URL opens the live chess state view.
+
 Production build (what Docker serves):
 
 ```bash
@@ -70,6 +74,5 @@ pnpm --filter @transcendence/web build
   between front end and back end the moment it happens.
 - **One origin** means no CORS configuration, cookies work without extra flags, and the same build
   runs in development and behind nginx.
-- **Logic out of components.** Key handling and URL building are plain functions with tests;
-  components only wire them to React. Swapping Sandbox for chess means a new state schema and a
-  new board component, not a rewrite.
+- **Logic out of components.** Board helpers and URL building are plain functions with tests;
+  components wire them to React.
