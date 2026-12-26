@@ -9,15 +9,20 @@ const ranksTopToBottom = ["8", "7", "6", "5", "4", "3", "2", "1"] as const;
 type File = (typeof files)[number];
 type Rank = (typeof ranksTopToBottom)[number];
 export type Square = `${File}${Rank}`;
+export type BoardOrientation = "white" | "black";
 
-/** Squares in display order with White at the bottom. */
-export function boardSquares(): Square[] {
+/** Squares in display order for the side sitting at the bottom. */
+export function boardSquares(orientation: BoardOrientation = "white"): Square[] {
   const squares: Square[] = [];
 
   for (const rank of ranksTopToBottom) {
     for (const file of files) {
       squares.push(`${file}${rank}`);
     }
+  }
+
+  if (orientation === "black") {
+    squares.reverse();
   }
 
   return squares;

@@ -55,7 +55,8 @@ Then open <http://localhost:5173>. Open a second tab to see two players.
 
 To preview the chessboard with the starting pieces, run only the web command and open
 <http://localhost:5173/?chessboard>. The preview uses Vite's development mode and runs without the
-API or game server. The regular URL opens the live chess state view.
+API or game server. Use **Flip board** to switch between White's and Black's views of the same
+position. The regular URL opens the live chess state view.
 
 Production build (what Docker serves):
 

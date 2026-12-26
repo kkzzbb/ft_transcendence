@@ -10,6 +10,13 @@ describe("boardSquares", () => {
     expect(squares.slice(0, 9)).toEqual(["a8", "b8", "c8", "d8", "e8", "f8", "g8", "h8", "a7"]);
     expect(squares.slice(-8)).toEqual(["a1", "b1", "c1", "d1", "e1", "f1", "g1", "h1"]);
   });
+
+  it("starts at h1 and ends at a8 in Black's display order", () => {
+    const squares = boardSquares("black");
+    expect(squares).toHaveLength(64);
+    expect(squares.slice(0, 9)).toEqual(["h1", "g1", "f1", "e1", "d1", "c1", "b1", "a1", "h2"]);
+    expect(squares.slice(-8)).toEqual(["h8", "g8", "f8", "e8", "d8", "c8", "b8", "a8"]);
+  });
 });
 
 describe("piecesFromFen", () => {

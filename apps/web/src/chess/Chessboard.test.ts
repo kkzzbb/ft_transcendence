@@ -14,6 +14,17 @@ describe("Chessboard", () => {
     expect(markup).not.toContain('on e4"');
   });
 
+  it("shows Black at the bottom while keeping the pieces on their original squares", () => {
+    const markup = renderToStaticMarkup(
+      createElement(Chessboard, { fen: DEFAULT_POSITION, orientation: "black" }),
+    );
+    const pieces = [...markup.matchAll(/aria-label="([^"]+ on [a-h][1-8])"/g)];
+
+    expect(markup).toContain('aria-label="Chessboard with Black at the bottom"');
+    expect(pieces[0]?.[1]).toBe("White rook on h1");
+    expect(pieces.at(-1)?.[1]).toBe("Black rook on a8");
+  });
+
   it("shows an unavailable position when the FEN cannot be parsed", () => {
     const markup = renderToStaticMarkup(createElement(Chessboard, { fen: "invalid FEN" }));
 

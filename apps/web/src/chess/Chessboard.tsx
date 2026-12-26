@@ -1,4 +1,4 @@
-import { boardSquares, isLightSquare, piecesFromFen } from "./board.ts";
+import { boardSquares, isLightSquare, piecesFromFen, type BoardOrientation } from "./board.ts";
 
 const pieceAppearance = {
   p: { name: "pawn", w: "♙", b: "♟︎" },
@@ -9,23 +9,33 @@ const pieceAppearance = {
   k: { name: "king", w: "♔", b: "♚" },
 };
 
-export function Chessboard({ fen }: { fen: string }) {
+export function Chessboard({
+  fen,
+  orientation = "white",
+}: {
+  fen: string;
+  orientation?: BoardOrientation;
+}) {
   const pieces = piecesFromFen(fen);
   if (!pieces) {
     return <p role="status">Chess position unavailable.</p>;
   }
 
+  const leftFile = orientation === "white" ? "a" : "h";
+  const bottomRank = orientation === "white" ? "1" : "8";
+  const bottomSide = orientation === "white" ? "White" : "Black";
+
   return (
     <div
       role="group"
-      aria-label="Chessboard with White at the bottom"
+      aria-label={`Chessboard with ${bottomSide} at the bottom`}
       className="@container grid aspect-square w-full max-w-xl grid-cols-8 grid-rows-8"
     >
-      {boardSquares().map((square) => {
+      {boardSquares(orientation).map((square) => {
         const [file, rank] = square;
         const piece = pieces.get(square);
-        const showRankLabel = file === "a";
-        const showFileLabel = rank === "1";
+        const showRankLabel = file === leftFile;
+        const showFileLabel = rank === bottomRank;
         const squareColors = isLightSquare(square)
           ? "bg-amber-50 text-blue-950"
           : "bg-cyan-900 text-white";
