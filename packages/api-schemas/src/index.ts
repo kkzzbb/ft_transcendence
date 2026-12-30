@@ -1,3 +1,4 @@
+import { chessEndReasonSchema, chessResultSchema } from "@transcendence/game-protocol";
 import { z } from "zod";
 
 /** GET /api/health */
@@ -41,3 +42,21 @@ export const userSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 export type User = z.infer<typeof userSchema>;
+
+/** POST /internal/matches: a finished game, sent by the game server (never by a browser) */
+export const saveMatchRequestSchema = z.object({
+  /** Made by the game server, so sending the same game twice does not save it twice. */
+  id: z.uuid(),
+  whiteId: z.uuid(),
+  blackId: z.uuid(),
+  result: chessResultSchema,
+  reason: chessEndReasonSchema,
+  /** Time control: starting clock and bonus per move, in milliseconds */
+  initialMs: z.int().positive(),
+  incrementMs: z.int().nonnegative(),
+  /** All moves as text (Portable Game Notation). May be empty: a player can resign at once. */
+  pgn: z.string(),
+  startedAt: z.iso.datetime(),
+  endedAt: z.iso.datetime(),
+});
+export type SaveMatchRequest = z.infer<typeof saveMatchRequestSchema>;

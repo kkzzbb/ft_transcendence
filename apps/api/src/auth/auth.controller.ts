@@ -1,6 +1,7 @@
-import { BadRequestException, Body, Controller, HttpCode, Post, Res } from "@nestjs/common";
+import { Body, Controller, HttpCode, Post, Res } from "@nestjs/common";
 import { loginRequestSchema, signupRequestSchema, type User } from "@transcendence/api-schemas";
 import type { CookieOptions, Response } from "express";
+import { badRequest } from "../badRequest.ts";
 import { AuthService } from "./auth.service.ts";
 import { sessionSeconds } from "./token.ts";
 import { sessionCookie } from "./cookie.ts";
@@ -12,13 +13,6 @@ const cookieOptions: CookieOptions = {
   sameSite: "lax",
   path: "/",
 };
-
-/** 400 with one readable line per problem, e.g. "password: Too small: ...". */
-function badRequest(issues: readonly { path: readonly PropertyKey[]; message: string }[]) {
-  return new BadRequestException(
-    issues.map((issue) => `${issue.path.map(String).join(".")}: ${issue.message}`),
-  );
-}
 
 @Controller("auth")
 export class AuthController {

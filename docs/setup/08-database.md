@@ -38,7 +38,7 @@ Open a SQL prompt:
 docker compose exec db psql -U transcendence transcendence
 ```
 
-The tables come later, together with the features that need them (users first). The API reaches the database through Prisma, from step 11 on. The schema will be documented in the README's "Database Schema" section as it grows.
+The API reaches the database through Prisma, from [step 11](11-prisma.md) on. The tables come with the features that need them: `users` in step 12, `matches` in step 13. The README's "Database Schema" section shows them all; update it when you change the schema.
 
 ## Why
 

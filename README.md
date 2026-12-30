@@ -112,7 +112,37 @@ _Communication channels and meeting rhythm: to be written._
 
 ## Database Schema
 
-_To be written._
+PostgreSQL, described in [`apps/api/prisma/schema.prisma`](apps/api/prisma/schema.prisma) and
+changed only through Prisma migrations.
+
+```mermaid
+erDiagram
+    users ||--o{ matches : "plays white (whiteId)"
+    users ||--o{ matches : "plays black (blackId)"
+    users {
+        text id PK "UUID"
+        text username UK
+        text email UK
+        text passwordHash "Argon2id"
+        timestamp createdAt
+    }
+    matches {
+        text id PK "UUID, made by the game server"
+        text whiteId FK
+        text blackId FK
+        text result "white, black or draw"
+        text reason "checkmate, timeout, resign, ..."
+        integer initialMs "starting clock"
+        integer incrementMs "bonus per move"
+        text pgn "all moves, in chess notation"
+        timestamp startedAt
+        timestamp endedAt
+    }
+```
+
+- **`users`**: one row per account. Passwords are stored only as hashes.
+- **`matches`**: one row per finished game, linked to its two players. A user who has matches
+  cannot be deleted.
 
 ## Features List
 

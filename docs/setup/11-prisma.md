@@ -5,8 +5,9 @@
 The API talks to PostgreSQL through [Prisma](https://www.prisma.io/), an ORM: the tables are
 described once in `apps/api/prisma/schema.prisma`, and Prisma generates a typed client from it
 and the SQL migrations that change the database. Migrations run by themselves when the API
-container starts. There are no tables yet; the first migration is empty and only proves that
-migrations run. Tables come with the features that need them (users first).
+container starts. The first migration
+is empty and only proves that migrations run; tables come with the features that need them
+(`users` in step 12, `matches` in step 13).
 
 | File                             | Purpose                                                          |
 | -------------------------------- | ---------------------------------------------------------------- |

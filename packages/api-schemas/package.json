@@ -8,6 +8,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@transcendence/game-protocol": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

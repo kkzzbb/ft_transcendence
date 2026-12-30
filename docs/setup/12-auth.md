@@ -41,8 +41,9 @@ curl -k -c /tmp/jar -X POST https://localhost:8443/api/auth/signup \
 curl -k -c /tmp/jar -X POST https://localhost:8443/api/auth/login \
   -H 'content-type: application/json' -d '{"login":"hive","password":"helsinki"}'
 curl -k -b /tmp/jar https://localhost:8443/api/users/me
+```
 
-Why
+## Why
 
 - Argon2id is the current first recommendation for passwords (OWASP): slow and memory-hard, so stolen hashes are expensive to crack. Each hash has its own random salt.
 - A JWT in a cookie lets the game server check who a WebSocket belongs to with the same secret, without asking the API or the database.
@@ -50,6 +51,5 @@ Why
 - One error for a wrong password and an unknown user, so the login form cannot be used to find out which accounts exist.
 - Limits, known and accepted for now: a token stays valid until it expires even after logout (nothing on the server remembers tokens); login answers a little faster for unknown users; two sign-ups with the same name at the same moment give 500 instead of 409.
 - **Two features, `auth` and `users`.** `auth` changes who you are logged in as (sign-up, login, logout); `users` reads user data (`/me` now; profiles and friends later). Later user routes go in `users` without making `auth` grow.
-- **Small helpers next to the services.** `password.ts`, `token.ts` and `cookie.ts` are plain functions, each tested on its own in a few lines, with no Nest, HTTP or database. The services only combine them. The cost is more files; the gain is that each security-sensitive piece is  small enough to review at a glance.
+- **Small helpers next to the services.** `password.ts`, `token.ts` and `cookie.ts` are plain functions, each tested on its own in a few lines, with no Nest, HTTP or database. The services only combine them. The cost is more files; the gain is that each security-sensitive piece is small enough to review at a glance.
 - **`jose` instead of `@nestjs/jwt`.** The game server is plain `ws`, not Nest, and must check the same token; `jose` works in both, with no dependencies. Passport may still come for OAuth (Google) later.
-```

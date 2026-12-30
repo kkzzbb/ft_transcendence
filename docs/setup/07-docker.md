@@ -27,6 +27,7 @@ Then open <https://localhost:8443> and accept the self-signed certificate.
 ```text
 browser ──HTTPS/WSS :8443──▶ nginx ─┬─ /         static files (the built web app)
                                     ├─ /api/  ─▶ api:3000
+                                    ├─ /internal/  404 (only between our services)
                                     └─ /game  ─▶ game:4000 (WebSocket)
 ```
 

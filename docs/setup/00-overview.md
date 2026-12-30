@@ -17,5 +17,6 @@ each change goes through a GitHub issue and pull request:
 | 10   | `10-github-workflow.md`       | Issues, branches, pull requests, templates     |
 | 11   | `11-prisma.md`                | Prisma ORM, migrations at container start      |
 | 12   | `12-auth.md`                  | Users, sign-up, login, logout, JWT cookie      |
+| 13   | `13-matches.md`               | Matches table, internal endpoint to save games |
 
 To set up a new machine, follow [../wsl-quickstart.md](../wsl-quickstart.md).

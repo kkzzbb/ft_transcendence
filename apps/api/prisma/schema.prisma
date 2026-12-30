@@ -20,5 +20,32 @@ model User {
   passwordHash	String
   createdAt		  DateTime	@default(now())
 
+  matchesAsWhite Match[] @relation("white")
+  matchesAsBlack Match[] @relation("black")
+
   @@map("users")          
+}
+
+/// A finished chess game. Written once by the game server, never changed.
+model Match {
+  /// Made by the game server, so sending the same game twice does not save it twice
+  id          String   @id
+  whiteId     String
+  blackId     String
+  /// "white", "black" or "draw"
+  result      String
+  /// How it ended: "checkmate", "timeout", "resign", ...
+  reason      String
+  /// Time control: starting clock and bonus per move, in milliseconds
+  initialMs   Int
+  incrementMs Int
+  /// All moves as text, in PGN (Portable Game Notation), e.g. "1. e4 e5 2. Nf3 Nc6"
+  pgn         String
+  startedAt   DateTime
+  endedAt     DateTime
+
+  white User @relation("white", fields: [whiteId], references: [id])
+  black User @relation("black", fields: [blackId], references: [id])
+
+  @@map("matches")
 }
