@@ -37,9 +37,18 @@ export class Room implements RoomEvents {
     return this.#tick;
   }
 
+  get isFinished(): boolean {
+    return this.#game.isFinished?.() ?? false;
+  }
+
   join(player: PlayerId): void {
     this.#game.onJoin(player);
     this.#send(player, { type: "welcome", player });
+  }
+
+  /** Seats a player in the game without sending `welcome` (used when Lobby already welcomed them). */
+  addPlayer(player: PlayerId): void {
+    this.#game.onJoin(player);
   }
 
   leave(player: PlayerId): void {
@@ -52,11 +61,15 @@ export class Room implements RoomEvents {
       return;
     }
     const message = parseClientMessage(text);
-    if (!message) {
+    if (message?.type !== "input") {
       this.#sendError(player, 'expected {"type":"input","data":...}');
       return;
     }
-    if (!this.#game.onInput(player, message.data)) {
+    this.handleInput(player, message.data);
+  }
+
+  handleInput(player: PlayerId, data: unknown): void {
+    if (!this.#game.onInput(player, data)) {
       this.#sendError(player, "invalid input");
     }
   }

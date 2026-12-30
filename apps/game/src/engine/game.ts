@@ -20,4 +20,7 @@ export interface Game {
 
   /** The state every client needs to draw the current frame. Must be JSON-serialisable. */
   snapshot(): unknown;
+
+  /** Optional: true once the game has ended and its room can be removed after the final publish. */
+  isFinished?(): boolean;
 }

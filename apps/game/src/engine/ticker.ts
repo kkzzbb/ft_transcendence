@@ -1,5 +1,10 @@
 import type { FixedStep } from "./fixedStep.ts";
-import type { Room } from "./room.ts";
+
+/** Anything driven by the fixed-step game loop (a single Room or a Lobby managing many rooms). */
+export interface Tickable {
+  step(dt: number): void;
+  publish(): void;
+}
 
 /**
  * One turn of the game loop: run as many fixed steps as real time allows, then broadcast the
@@ -8,13 +13,13 @@ import type { Room } from "./room.ts";
  * main.ts calls the returned function on a timer. Node runs it on the same thread as the network
  * callbacks, never at the same time, so the game needs no locks and no event queue.
  */
-export function createTicker(room: Room, stepper: FixedStep, now: () => number): () => void {
+export function createTicker(target: Tickable, stepper: FixedStep, now: () => number): () => void {
   let last = now();
   return () => {
     const current = now();
     const steps = stepper.advance(current - last);
     last = current;
-    for (let i = 0; i < steps; i++) room.step(stepper.dt);
-    if (steps > 0) room.publish();
+    for (let i = 0; i < steps; i++) target.step(stepper.dt);
+    if (steps > 0) target.publish();
   };
 }
