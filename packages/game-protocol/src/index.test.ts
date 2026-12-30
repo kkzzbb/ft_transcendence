@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   chessInputSchema,
   chessStateSchema,
+  encodeClientMessage,
   encodeServerMessage,
   inputMessage,
   parseClientMessage,
@@ -13,6 +14,13 @@ describe("parseServerMessage", () => {
     expect(parseServerMessage('{"type":"welcome","player":1}')).toEqual({
       type: "welcome",
       player: 1,
+    });
+    expect(parseServerMessage('{"type":"queue_joined"}')).toEqual({ type: "queue_joined" });
+    expect(parseServerMessage('{"type":"queue_left"}')).toEqual({ type: "queue_left" });
+    expect(parseServerMessage('{"type":"matched","gameId":"game-1","color":"w"}')).toEqual({
+      type: "matched",
+      gameId: "game-1",
+      color: "w",
     });
     expect(parseServerMessage('{"type":"state","tick":3,"state":{"a":1}}')).toEqual({
       type: "state",
@@ -29,6 +37,10 @@ describe("parseServerMessage", () => {
     expect(parseServerMessage("not json")).toBeUndefined();
     expect(parseServerMessage('{"type":"dance"}')).toBeUndefined();
     expect(parseServerMessage('{"type":"welcome","player":0}')).toBeUndefined();
+    expect(parseServerMessage('{"type":"matched","gameId":"","color":"w"}')).toBeUndefined();
+    expect(
+      parseServerMessage('{"type":"matched","gameId":"game-1","color":"red"}'),
+    ).toBeUndefined();
     expect(parseServerMessage(new ArrayBuffer(1))).toBeUndefined();
   });
 });
@@ -43,8 +55,14 @@ describe("inputMessage", () => {
 });
 
 describe("parseClientMessage", () => {
-  it("parses an input message", () => {
+  it("parses input and queue messages", () => {
     expect(parseClientMessage(inputMessage({ x: 1 }))).toEqual({ type: "input", data: { x: 1 } });
+    expect(parseClientMessage(encodeClientMessage({ type: "queue_join" }))).toEqual({
+      type: "queue_join",
+    });
+    expect(parseClientMessage(encodeClientMessage({ type: "queue_leave" }))).toEqual({
+      type: "queue_leave",
+    });
   });
 
   it("returns undefined for anything else", () => {
