@@ -8,6 +8,7 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json apps/api/
 COPY packages/api-schemas/package.json packages/api-schemas/
+COPY packages/game-protocol/package.json packages/game-protocol/
 # The install runs `prisma generate` (the API's postinstall), which needs the schema and config.
 COPY apps/api/prisma apps/api/prisma
 COPY apps/api/prisma.config.ts apps/api/
@@ -15,6 +16,7 @@ RUN pnpm install --frozen-lockfile --prod --filter "@transcendence/api..."
 
 COPY tsconfig.base.json ./
 COPY packages/api-schemas/src packages/api-schemas/src
+COPY packages/game-protocol/src packages/game-protocol/src
 COPY apps/api/tsconfig.json apps/api/
 COPY apps/api/src apps/api/src
 

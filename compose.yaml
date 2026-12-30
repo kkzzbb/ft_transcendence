@@ -34,6 +34,7 @@ services:
       PORT: 3000
       DATABASE_URL: postgres://${POSTGRES_USER:-transcendence}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-transcendence}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?set INTERNAL_SECRET in .env}
     depends_on:
       db:
         condition: service_healthy
@@ -57,6 +58,7 @@ services:
     environment:
       GAME_PORT: 4000
       GAME_TICK_RATE: ${GAME_TICK_RATE:-30}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?set INTERNAL_SECRET in .env}
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/4000"]
       interval: 5s

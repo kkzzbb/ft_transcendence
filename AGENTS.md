@@ -6,8 +6,8 @@ this file; edit this one, not them.
 ## Project
 
 This is our 42 school project, ft_transcendence: a multiplayer browser game, written in TypeScript
-end to end (web app, API, game server). The game is chess. The code is still setup and plumbing;
-the placeholder game will be replaced. The README follows a structure the 42 subject requires;
+end to end (web app, API, game server). The game is chess. The game server runs the full rules
+and clocks; the web app does not have a board yet. The README follows a structure the 42 subject requires;
 keep its first line and its headings.
 
 Keep three things apart, each in one place:
@@ -22,7 +22,7 @@ Keep three things apart, each in one place:
 
 | Path                     | What                                                                |
 | ------------------------ | ------------------------------------------------------------------- |
-| `apps/game`              | Game server (Node 22, `ws`): engine, WebSocket, placeholder game    |
+| `apps/game`              | Game server (Node 22, `ws`): engine, WebSocket, chess               |
 | `apps/web`               | React + Vite + Tailwind CSS browser app                             |
 | `apps/api`               | NestJS API (SWC runs its `.ts` files)                               |
 | `packages/api-schemas`   | Zod schemas shared by the API and the web app (the contract)        |
@@ -100,9 +100,11 @@ docker compose -f compose.yaml -f compose.dev.yaml up --detach --wait db   # Pos
 
 ### API (`apps/api`, NestJS)
 
-- One folder per feature (`src/health/`, later `src/users/`, `src/auth/`, ...) holding its
+- One folder per feature (`src/health/`, `src/users/`, `src/auth/`, ...) holding its
   `*.module.ts`, `*.controller.ts` and `*.service.ts`. Register the module in `app.module.ts`.
 - Routes are served under the global prefix `/api`: `@Controller("users")` answers `/api/users`.
+  Exception: `/internal/...`, for calls between our own services. nginx never forwards it, and
+  its controllers use `InternalGuard` (see `docs/setup/13-matches.md`).
 - Controllers stay thin: they parse input with the Zod schema from `@transcendence/api-schemas`,
   call a service, and return what the service returns. Logic lives in services.
 - Inject services by class (`constructor(private readonly users: UsersService)`). Import an

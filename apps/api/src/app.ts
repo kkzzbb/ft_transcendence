@@ -10,7 +10,8 @@ export async function createApp(deps: AppDeps): Promise<NestExpressApplication> 
     bodyParser: false,
     logger: ["error", "warn"],
   });
-  app.setGlobalPrefix("api");
+  // nginx forwards only /api, so routes under /internal stay inside Docker.
+  app.setGlobalPrefix("api", { exclude: ["internal/{*path}"] });
   app.disable("x-powered-by");
   app.useBodyParser("json", { limit: "100kb" });
   return app;

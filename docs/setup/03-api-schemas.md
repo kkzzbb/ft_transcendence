@@ -3,12 +3,19 @@
 ## What
 
 `packages/api-schemas`: one small package that describes the shape of every request and response
-between the web app and the API. Right now it has a single schema, for `GET /api/health`.
+between the web app and the API, plus the finished games the game server sends to the API.
+
+| Schema                                      | Used by                                     |
+| ------------------------------------------- | ------------------------------------------- |
+| `healthResponseSchema`                      | `GET /api/health`                           |
+| `signupRequestSchema`, `loginRequestSchema` | `POST /api/auth/signup`, `/api/auth/login`  |
+| `userSchema`                                | Every response with a user                  |
+| `saveMatchRequestSchema`                    | `POST /internal/matches` (game server only) |
 
 ## How
 
 - Schemas are written with [Zod](https://zod.dev). A schema is both a runtime check and a
-  TypeScript type:
+  TypeScript type, for example:
 
   ```ts
   export const healthResponseSchema = z.object({

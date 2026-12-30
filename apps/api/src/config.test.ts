@@ -18,4 +18,13 @@ describe("readConfig", () => {
   it("rejects a JWT secret shorter than 32 characters", () => {
     expect(() => readConfig({ JWT_SECRET: "short" })).toThrow(/JWT_SECRET/);
   });
+
+  it("reads a long enough internal secret", () => {
+    const secret = "x".repeat(32);
+    expect(readConfig({ INTERNAL_SECRET: secret }).internalSecret).toBe(secret);
+  });
+
+  it("rejects an internal secret shorter than 32 characters", () => {
+    expect(() => readConfig({ INTERNAL_SECRET: "short" })).toThrow(/INTERNAL_SECRET/);
+  });
 });
