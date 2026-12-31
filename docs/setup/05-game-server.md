@@ -12,6 +12,7 @@ WebSocket, send their moves, and receive the chess game state. Rules and legalit
 | `src/engine/fixedStep.ts` | Turns real time into fixed-size simulation steps                             |
 | `src/engine/ticker.ts`    | One turn of the game loop: step, then broadcast                              |
 | `src/engine/room.ts`      | Runs one `Game`, speaks the protocol, sends through an `Outbox`              |
+| `src/engine/lobby.ts`     | Manages the 1v1 matchmaking queue and one `Room` per active match            |
 | `src/games/chess.ts`      | Authoritative chess game backed by `chess.js`                                |
 | `src/net/wsServer.ts`     | WebSocket server ([ws](https://github.com/websockets/ws)); the real `Outbox` |
 | `src/config.ts`           | Reads `GAME_PORT` (default 4000) and `GAME_TICK_RATE` (default 30)           |
@@ -23,24 +24,38 @@ language, one toolchain and one set of schemas (see "Why" below).
 
 ## How
 
-**The game loop.** `main.ts` calls a ticker `GAME_TICK_RATE` times per second. Each call:
+**The game loop.** `main.ts` runs one shared ticker at `GAME_TICK_RATE` ticks per second over
+`Lobby`. Each call:
 
-1. asks `FixedStep` how many steps of `1 / GAME_TICK_RATE` seconds have passed and runs that many
-   `Game.update(dt)` calls;
-2. broadcasts the new state to every player.
+1. asks `FixedStep` how many steps of `1 / GAME_TICK_RATE` seconds have passed and steps every
+   active `Room` by `dt`;
+2. publishes each room's snapshot to that room's players only, then removes any room whose game has
+   finished.
 
-Joins, leaves and messages reach the `Room` directly from the WebSocket callbacks. Node runs
-those callbacks and the ticker on one thread, one at a time, so the game never needs a lock.
+Joins, leaves and messages reach `Lobby` directly from the WebSocket callbacks. Node runs those
+callbacks and the ticker on one thread, one at a time, so the game never needs a lock.
 
 **The protocol** is JSON text over WebSocket, defined once in `packages/game-protocol` and
 imported by both the game server and the web app:
 
-| Direction       | Message                                      |
-| --------------- | -------------------------------------------- |
-| client → server | `{"type":"input","data":{...}}`              |
-| server → client | `{"type":"welcome","player":1}`              |
-| server → client | `{"type":"state","tick":42,"state":{...}}`   |
-| server → client | `{"type":"error","message":"invalid input"}` |
+| Direction       | Message                                            |
+| --------------- | -------------------------------------------------- |
+| client → server | `{"type":"queue_join"}`                            |
+| client → server | `{"type":"queue_leave"}`                           |
+| client → server | `{"type":"input","data":{...}}`                    |
+| server → client | `{"type":"welcome","player":1}`                    |
+| server → client | `{"type":"queue_joined"}`                          |
+| server → client | `{"type":"queue_left"}`                            |
+| server → client | `{"type":"matched","gameId":"game-1","color":"w"}` |
+| server → client | `{"type":"state","tick":42,"state":{...}}`         |
+| server → client | `{"type":"error","message":"invalid input"}`       |
+
+**Queue and rooms.** When a client connects, `Lobby` sends `welcome`. Players send `queue_join` to
+enter the FIFO 1v1 queue (or `queue_leave` to exit; disconnecting also removes them). As soon as
+two players are waiting, `Lobby` creates a dedicated `Room` with a fresh `ChessGame`, flips a coin
+for white and black, sends `matched` with the `gameId` and colour to each player, and publishes the
+starting snapshot. Each room broadcasts only to its own members, and is removed right after its
+final `"finished"` snapshot is sent.
 
 What goes in `data` and `state` is defined by the chess schemas in `packages/game-protocol`:
 
@@ -86,10 +101,11 @@ pnpm --filter @transcendence/game dev
   laptop and a slow VM, and a test that runs ten steps always gets the same result. If the server
   stalls, it runs at most five steps to catch up and drops the rest instead of freezing.
 - **The engine doesn't know the game, and the game doesn't know the network or the clock.**
-  `Room` talks to an `Outbox` interface and the ticker takes a `now()` function, so tests check
-  the protocol, the chess rules, and the loop with fakes.
-- **Never trust input.** `Room` rejects messages over 4 KB and anything that is not a valid client
-  message; `ChessGame` checks every field of `data` with `chessInputSchema` and validates move
-  legality and turn ownership with `chess.js`. Bad input gets an error message, never a crash.
+  `Lobby` and `Room` talk to thin sender/outbox interfaces and the ticker takes a `now()` function,
+  so tests check the queue, multi-room routing, protocol, chess rules, and loop with fakes.
+- **Never trust input.** `Lobby` and `Room` reject messages over 4 KB and anything that is not a
+  valid client message; `ChessGame` checks every field of `data` with `chessInputSchema` and
+  validates move legality and turn ownership with `chess.js`. Bad input gets an error message,
+  never a crash.
 - **No TLS here.** nginx terminates HTTPS and WSS in front of the game server (step 7), so the
   game server only speaks plain WebSocket inside the Docker network.
