@@ -3,26 +3,49 @@ import { z } from "zod";
 // The WebSocket protocol between the browser (apps/web) and the game server (apps/game).
 // Both sides import this package, so a change here is checked on both sides at once.
 //
-//   client -> server  {"type":"input","data":{...}}
+//   client -> server  {"type":"queue_join"}
+//                     {"type":"queue_leave"}
+//                     {"type":"input","data":{...}}
 //   server -> client  {"type":"welcome","player":<id>}
+//                     {"type":"queue_joined"}
+//                     {"type":"queue_left"}
+//                     {"type":"matched","gameId":"...","color":"w"|"b"}
 //                     {"type":"state","tick":<n>,"state":{...}}
 //                     {"type":"error","message":"..."}
 
 /** The largest client message the game server accepts, in bytes. */
 export const maxClientMessageBytes = 4096;
 
+/** Side to move or player colour, matching chess.js ("w" = white, "b" = black). */
+export const chessColorSchema = z.enum(["w", "b"]);
+export type ChessColor = z.infer<typeof chessColorSchema>;
+
 /** Browser -> game server. `data` depends on the game, which validates it itself. */
-export const clientMessageSchema = z.object({ type: z.literal("input"), data: z.unknown() });
+export const clientMessageSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("input"), data: z.unknown() }),
+  z.object({ type: z.literal("queue_join") }),
+  z.object({ type: z.literal("queue_leave") }),
+]);
 export type ClientMessage = z.infer<typeof clientMessageSchema>;
 
-export function inputMessage(data: unknown): string {
-  const message: ClientMessage = { type: "input", data };
+export function encodeClientMessage(message: ClientMessage): string {
   return JSON.stringify(message);
+}
+
+export function inputMessage(data: unknown): string {
+  return encodeClientMessage({ type: "input", data });
 }
 
 /** Game server -> browser. `state` depends on the game and is checked with its own schema. */
 export const serverMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("welcome"), player: z.number().int().positive() }),
+  z.object({ type: z.literal("queue_joined") }),
+  z.object({ type: z.literal("queue_left") }),
+  z.object({
+    type: z.literal("matched"),
+    gameId: z.string().min(1),
+    color: chessColorSchema,
+  }),
   z.object({ type: z.literal("state"), tick: z.number().int().nonnegative(), state: z.unknown() }),
   z.object({ type: z.literal("error"), message: z.string() }),
 ]);
@@ -66,10 +89,6 @@ export type ChessSquare = z.infer<typeof chessSquareSchema>;
 /** Piece a pawn can promote to when reaching the last rank. */
 export const chessPromotionSchema = z.enum(["q", "r", "b", "n"]);
 export type ChessPromotion = z.infer<typeof chessPromotionSchema>;
-
-/** Side to move or player colour, matching chess.js ("w" = white, "b" = black). */
-export const chessColorSchema = z.enum(["w", "b"]);
-export type ChessColor = z.infer<typeof chessColorSchema>;
 
 /** A player action sent inside `{"type":"input","data":...}`. */
 export const chessInputSchema = z.discriminatedUnion("type", [

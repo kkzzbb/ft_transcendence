@@ -105,6 +105,10 @@ export class ChessGame implements Game {
     }
   }
 
+  isFinished(): boolean {
+    return this.#result !== null;
+  }
+
   snapshot(): ChessState {
     return {
       fen: this.#chess.fen(),
